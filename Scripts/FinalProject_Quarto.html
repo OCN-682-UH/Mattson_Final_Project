@@ -514,7 +514,7 @@ Data Analysis Part 1: Raw Data Structure and Function for Data
 <span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="co">#add additional column for "Total Canopy" (100 - no canopy)</span></span>
 <span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Total_Can =</span> (<span class="dv">100</span> <span class="sc">-</span> No_Canopy))</span>
 <span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="co">#use inner join to combine datasets, convert to percentages, and assign treatment factors</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="co">#use inner join to combine datasets</span></span>
 <span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>CombinedCover_Pct_byType <span class="ot">&lt;-</span> <span class="fu">inner_join</span>(</span>
 <span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  UnderstoryCover_Tally_byType,</span>
 <span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  OverstoryCover_Tally_byType,</span>

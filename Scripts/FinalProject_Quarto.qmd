@@ -228,7 +228,7 @@ OverstoryCover_Tally_byType <- OverstoryCover_Tally_byType|>
   #add additional column for "Total Canopy" (100 - no canopy)
   mutate(Total_Can = (100 - No_Canopy))
 
-#use inner join to combine datasets, convert to percentages, and assign treatment factors
+#use inner join to combine datasets
 CombinedCover_Pct_byType <- inner_join(
   UnderstoryCover_Tally_byType,
   OverstoryCover_Tally_byType,
