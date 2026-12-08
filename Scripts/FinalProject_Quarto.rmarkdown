@@ -1,0 +1,856 @@
+---
+title: "Thesis Data Exploration (OCN 682 Final Project)"
+author: "Nick Mattson"
+editor: visual
+format:
+  html:
+    code-fold: true
+    code-summary: "Show code"
+theme: yeti
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: Libraries setup
+#| results: hide
+
+#Load Libraries
+library(tidyverse)
+library(here)
+library(ggplot2)
+library(kableExtra)
+library(janitor)
+library(vegan)
+library(ggtext)
+library(ggrepel)
+```
+
+<H3>Project Background</H3>
+
+For my final project I am presenting some of the data explorations I have done around my thesis research. My research focuses on the successional response of Hawaiian native plant communities to novel fire regimes. Over the past century, invasive plant introductions (especially invasive grasses) and anthropogenic ignitions have greatly increased the intensity and frequency of wildfire events in Hawaii (Trauernicht et al 2015). When these fires encroach on native ecosystems, a positive-feedback loop commonly referred to as the grass-fire cycle (Vitousek et al. 1992, Ellsworth et al. 2014) exacerbates the effects of wildfire over time, as invasive grasses are well-suited to recover from fire, while many native species are not. Over repeated burns this both increases the level of invasive grass cover while decreasing native vegetation cover, eventually inducing biome shift to a permanent fire-prone savanna ecosystem.
+
+![A native kolea (*Myrsine lessertiana*) tree amidst a sea of invasive grass, Pu'u Wa'awa'a, Hawai'i Island](images/GrassFire.jpg-01.jpg){style="gray" width="391"}
+
+My central research question is whether targeted restoration with native plant species after wildfire events could counteract the destructive effects of the grass-fire cycle. In the immediate aftermath of a burn, before re-establishment of invasive grasses, can aggressive replanting and reseeding with native species create the lasting native vegetation structure necessary to sustain durable native presence over the long term?
+
+<h3>Study Site</h3>
+
+While conducting background research into this topic last year, I found that land managers in Hawaii have applied this exact strategy after wildfires. Specifically, I learned about a large project to re-seed and re-plant an area in Hawaii Volcanoes National Park (HVNP) following the 1008 acre Broomsedge Fire in the summer of 2000. The pre-burn community was a seasonally-dry woodland composed primarily of large scattered ‘ōhi‘a (*Metrosideros polymorpha*) trees with a dense, low understory of native woody shrubs and heavy invasion by alien bunchgrasses (Wasser et al. 2014). This is a great case study of increased wildfire behavior in Hawaiian ecosystems, as alien grasses caught and carried the fire, heavily top killing native woody vegetation throughout the burn. From 2001 to 2003, park staff outplanted and seeded an array of native plant species in 700 planting nodes across the burn scar (Loh et al. 2007). Fifty 20m x 30m permanent plots were also established at the site to track community vegetation changes over time. Twenty plots are centered over restoration nodes, twenty are in areas not receiving restoration, and ten are in unburned adjacent woodland to serve as a reference for the site pre-burn (Wasser 2014).
+
+As an additional variable, all 20 of the burn plots southwest of Mauna Loa Road burned in 1977 as well as 2000, while the 20 burn plots northeast of the road only burned in 2000. The rest of the area has not burned in recorded history. Planted and unplanted plots are equally split between the once- and twice-burnt areas. Significant differences between plots due to burn number would provide more evidence that multiple burns induce additional changes in community composition.
+
+Plots were previously read in 2002-2004 and again in 2010. The 2002-2004 readings were focused primarily on outplant survivorship and magnitude of native seedlings, but broadly found that restoration led to significant differences in native recruitment and diversity (Loh 2007). The 2010 survey continued to find significant differences between planted and unplanted plots, with koa (*Acacia koa*) driving much of this observed difference as it was much more likely to establish in planted plots (Wasser 2014).
+
+![**Figure 1:** Map of permanent monitoring plots by treatment type](images/Broomsedge_Plots_Map.jpg)
+
+My research aims to test the continued effectiveness of targeted restoration by re-reading all 50 plots and comparing plant species abundances across the different plot types to see if vegetation communities in planted plots continue to differ significantly from those in unplanted plots, and to see how and if they differ from unburned areas. If there are continued significant effects from restoration 25 years after it took place, it could provide support for similar projects in the future.
+
+<h3>Field Data Collection</h3>
+
+Over the summer I re-surveyed all fifty plots. I used a point-intercept sampling method very similar to past surveys to approximate plant species cover percentages within each plot. This was conducted by establishing three parallel transects spanning each 20x30m plot lengthwise. Each 30m transect line was constructed with nylon carpenter string. The first string was tied off at the plot start at approximately waist height, then strung across the plot to the plot end. This formed the central transect of the plot and bisected it lengthwise. On either side of this central transect, two parallel 30 meter lines were strung up exactly five meters away from the central transect, yielding three transect lines. Lines were labeled A-C from left to right. 
+
+Each transect line had marked points at intervals of one meter, with exactly 31 points along each 30 meter line. Each point was assigned a number in ascending order from 1-31 starting on the “start” side of the plot. Thus each plot sampling contained exactly 93 points, labeled from A1 for the topmost left point to C31 for the bottommost right point. This sampling method is a slight alteration of those from past surveys, where a single central transect line was read with 100 sampling points at intervals of 30 cm. 
+
+![Three transect lines across a monitoring plot, July 2026](images/ExamplePlot.jpg){width="442"}
+
+Sampling commenced at point A1, proceeding sequentially along each transect line. At each designated one-meter interval, a two meter tentpole rod equipped with a carpenter's level was positioned vertically, contacting both the substrate and the transect line. All understory plant species—including individuals of tree species under two meters in height—intersecting the vertical plane of the rod were recorded. Because multiple species often occur simultaneously at a single observation point, species cover estimates are not mutually exclusive.
+
+Approximate cover percentage for understory species is calculated as the number of points within the plot where the species was detected divided by the total number of points (93).
+
+Overstory cover data was recorded at the same time as understory plot data by extending the vertical plane of the rod above two meters such that any vegetation intercepting the vertical plane was recorded as overstory. Determining intersection was done by pointing a handheld laser vertically and recording any vegetation reflecting the beam. Three native species (*Acacia koa*, *Metrosideros polymorpha*, and *Sophora chrysophylla*) and one invasive species (*Myrica faya*) were recorded as overstory in plots. Similar to understory sampling, multiple species could be logged as overstory at a single point, though this occurred much less frequently than in the understory.
+
+<h3>Data Analysis</h3>
+
+In this document I will go over data analysis I have done so far in this project. This data is meant to be preliminary and to allow me to visually explore trends, and is not intended to be definitive. There are four main parts.
+
+- Raw Data Structure and Function for Data: This covers my raw data formats and how I converted them into dataframes for analysis via a reusable function.
+
+- Boxplot Distributions of Species and Vegetation Types: This explores differences between restoration treatment groups for key vegetation types and selected species to see if differences between treatment factors emerge.
+
+- Interpreting correlations between vegetation types and selected species: This explores whether abundances of vegetation types in the study site may be correlated to better understand community relationships.
+
+- Multivariate ordination of community types using Nonmetric Multidimensional Scaling (NMDS): This analysis uses non-parametric multivariate ordination to project plots within multivariate space, to explore whether discrete community types can be identified from the plots, and whether these types converge around treatment factors.
+
+<H3>Data Analysis Part 1: Raw Data Structure and Function for Data</H3>
+
+The raw data from my plot point-intercept cover readings are saved as single csv files. There is one for every understory point taken, and one for every overstory point taken. Below is an example table showing my raw understory data structure and definitions for key columns:
+
+- Plot ID: Unique ID. "UB" for unburned control plots, "BBB" for burn plots not receiving augmentation, and "BBN" for burn plots receiving augmentation.
+
+- Times Burned: Number of times area burned in recorded times. 1x burn for plots burnt only in 2000. 2x for plots burnt both in 2000 and 1977. 0x for control plots.
+
+- Augmentation: Whether area received post-fire augmentation (true/false condition)
+
+- Species Code: Unique taxon code for each recorded plant species/bare substrate type
+
+- Veg Type: Taxon code classified according to vegetation type (Native woody, invasive woody, invasive grass, etc.). No repeats only logs the first occurrence of a species type at a point, so for example if both StyTam and DodVis (both native woody) were recorded at point, only one is logged. This makes classifying plots by veg cover type easier. Veg Type with repeats logs all vegetation recorded by type.
+
+```{r}
+#| label: understory raw data example
+#| out-width: "75%"
+#| tbl-cap: Table 1
+
+
+#load in my data
+UnderstoryData_Raw <- read.csv(here("Data","RawData","UnderstoryData_Raw.csv"))
+
+UnderstoryData_Raw_Sample_Table <- UnderstoryData_Raw |>
+  #only 20 rows as example
+  head(20)|>
+  kbl(caption="Example Plot Data Structure",
+      col.names = c("Plot ID", "Times Burned", "Augmentation","Point ID","Species Code","Veg Type (No Repeats)","Veg Type (Repeats"),
+      align = "lcccccc")|>
+  kable_styling(full_width=FALSE)|>
+  row_spec(0,bold=TRUE)|>
+  kable_classic()
+
+UnderstoryData_Raw_Sample_Table
+```
+
+Overstory data follows a similar format.
+
+```{r}
+#| label: overstory raw data example
+#| results: hide
+#| out-width: "75%"
+#| tbl-cap: Table 2
+
+#read in raw overstory data
+OverstoryData_Raw <- read.csv(here("Data","RawData","OverstoryData_Raw.csv"))
+head(OverstoryData_Raw)
+
+#kable table example
+OverstoryData_Raw_Sample_Table <- OverstoryData_Raw |>
+  #only 20 rows as example
+  head(20)|>
+  kbl(caption="Example Plot Data Structure",
+      col.names = c("Plot ID", "Times Burned", "Augmentation","Point ID","Species Code","Veg Type (No Repeats)","Veg Type (Repeats"),
+      align = "lcccccc")|>
+  kable_styling(full_width=FALSE)|>
+  row_spec(0,bold=TRUE)|>
+  kable_classic()
+
+OverstoryData_Raw_Sample_Table
+
+
+```
+
+Both can be recreated as tallies through a function I developed called Species Matrix. The function is able to generate raw tallies of species cover counts on a per-plot basis. These raw tallies of overstory and understory can then be converted to percentages by dividing by the total number of points per plot (93) and then multiplying by 100 to yield a percentage.
+
+```{r}
+#| label: converting raw data to per-plot cover percentages
+#| results: hide
+
+#function instructions
+Species_Matrix <-function(data,
+                          output,
+                          plot_col = "Plot_ID",
+                          taxon_col = "Taxon_Code"){
+  #columns as symbols
+  plot_col <- ensym(plot_col)
+  taxon_col <- ensym(taxon_col)
+  
+  #summary generation
+  summary_matrix <- data|>
+    #filter any missing records
+    filter(!is.na(!!taxon_col))|>
+    #group by plot and taxon code, then tally
+    group_by(!!plot_col,!!taxon_col)|>
+    summarise(tally = n(),.groups = "drop")|>
+    #convert tallies to percentages by dividing by total plot points * 100
+    mutate(across(where(is.numeric), ~ ((.x / 93)*100)),
+           #create temp column to extract the number from Plot_ID for BBB/BBN plots
+           plot_num = parse_number(Plot_ID),
+           # Assign Times_Burned and Augment factors based on plot string and plot number
+           Times_Burned = case_when(
+             str_starts(!!plot_col, "UB") ~ 0,
+             plot_num %in% 1:10 ~ 1,
+             plot_num %in% 11:20 ~ 2,
+             TRUE ~ NA_real_
+           ),
+           Augment = case_when(
+             str_starts(!!plot_col, "UB") ~ "Control",
+             str_starts(!!plot_col, "BBB") ~ "No",
+             str_starts(!!plot_col, "BBN") ~ "Yes",
+             TRUE ~ NA_character_
+           )
+    )|>
+    #delete temporary column
+    select(-plot_num)|>
+    #pivot data wide
+    pivot_wider(names_from = !!taxon_col,
+                values_from = tally)
+  
+  #export dataframe as csv
+  write_csv(summary_matrix, output)
+  
+  message("Species tally matrix successfully saved to: ", output)
+  return(summary_matrix)
+}
+
+#running the function for understory
+UnderstoryCover_Tally <- Species_Matrix(data = UnderstoryData_Raw, output = here("Data","WideData","Species_UnderstoryCover_Tally.csv"))
+
+#running the function for overstory
+OverstoryCover_Tally <- Species_Matrix(data = OverstoryData_Raw, output = here("Data","WideData","Species_OverstoryCover_Tally.csv"))
+
+#use inner join to combine datasets
+CombinedCover_Pct <- inner_join(
+  UnderstoryCover_Tally,
+  OverstoryCover_Tally,
+  by = c("Plot_ID","Times_Burned","Augment")
+)
+  
+
+#save csv of output
+write_csv(CombinedCover_Pct,file = here("Data","WideData","Species_CombinedCover_Pct.csv"))
+```
+
+The columns in my raw data for veg type can be fed into the Species Matrix function as well in order to collect plot tallies according to vegetation type rather than species.
+
+```{r}
+#| label: converting raw data to per-plot summary cover percentages
+#| results: hide
+
+#running the function for understory by vegetation type
+UnderstoryCover_Tally_byType <- Species_Matrix(UnderstoryData_Raw,taxon_col = "Veg_Type_No_Repeats",output = here("Data","WideData","UnderstoryCover_Tally_byType.csv"))|>
+  #merge two types of bare cover into one "no vegetation" category
+  mutate(No_Veg = rowSums(across(c(Bare_Substrate, Leaf_Litter)
+  ), na.rm = TRUE))
+
+#running the function for overstory by vegetation type
+OverstoryCover_Tally_byType <- Species_Matrix(OverstoryData_Raw,taxon_col = "Veg_Type_No_Repeats",output = here("Data","WideData","OverstoryCover_Tally_byType.csv"))
+
+#add a "total canopy" column to the overstory tally
+OverstoryCover_Tally_byType <- OverstoryCover_Tally_byType|>
+  #add additional column for "Total Canopy" (100 - no canopy)
+  mutate(Total_Can = (100 - No_Canopy))
+
+#use inner join to combine datasets
+CombinedCover_Pct_byType <- inner_join(
+  UnderstoryCover_Tally_byType,
+  OverstoryCover_Tally_byType,
+  by = c("Plot_ID","Times_Burned","Augment"))
+  
+#save csv of output
+write_csv(CombinedCover_Pct_byType,file = here("Data","WideData","VegType_CombinedCover_Pct.csv"))
+```
+
+These percentage data will be compared later when I look at correlations between vegetation types (Part 3) and attempt a multivariate analysis (Part 4).
+
+<h3>Data Analysis Part 2: Boxplot Distributions of Species and Vegetation Types</h3>
+
+For my first analysis, I want to compare distributions of select species and vegetation types across plot treatments visually to understand data trends. The three main vegetation groups I observed in the plots were:
+
+- Native woody understory shrubs (primarily *Styphelia tameiameiae,* *Dodonaea viscosa*, and juvenile *M. polymorpha*/ *A. koa*)
+
+- Invasive grasses
+
+- Scattered canopy stands of *A. koa*, *M. polymorpha*, and invasive *M. faya*.
+
+My first step is to see whether boxplot visualizations of these three vegetation type distributions across my treatment factors can show any differences.
+
+```{r}
+#| label: Understory box plots by cover type
+#| fig-height: 10
+#| fig-width: 10
+#| message: false
+#| warning: false
+#| results: hide
+
+#convert cover type data to long format for graphing
+CombinedCover_Pct_byType_Long <- CombinedCover_Pct_byType|>
+  pivot_longer(
+    cols = Bare_Substrate:Total_Can,
+    names_to = "Veg_Type",
+    values_to = "Percentages")
+
+#ensure treatments are factors
+CombinedCover_Pct_byType_Long$Augment <- as.factor(CombinedCover_Pct_byType_Long$Augment)
+CombinedCover_Pct_byType_Long$Times_Burned <- as.factor(CombinedCover_Pct_byType_Long$Times_Burned)
+
+#save long data format
+write_csv(CombinedCover_Pct_byType_Long,file = here("Data","LongData","CombinedCover_Pct_byType_Long.csv"))
+
+#ggplot boxplot showing differences in native woody understory cover by treatment
+CombinedCover_Pct_byType_Long |>
+  filter(Veg_Type %in% c("Invasive_Grass", "Native_Woody", "Total_Can")) |>
+  ggplot(aes(x = Augment,
+             y = Percentages,
+             fill = Augment)) +
+  geom_boxplot(alpha = 0.7, outlier.shape = 16) +
+  facet_wrap(~ Veg_Type,
+             labeller = as_labeller(c(
+               "Invasive_Grass" = "Invasive Grass",
+               "Native_Woody"   = "Native Woody Understory",
+               "Total_Can"      = "Total Canopy"
+             ))) +
+  scale_fill_manual(values = c(
+    "Control" = "steelblue",
+    "No" = "darkorange",
+    "Yes" = "seagreen"
+  )
+  )+
+  scale_y_continuous()+
+  labs(
+    title = "Vegetation Cover Distributions by Restoration Treatment",
+    x = "Replanted?",
+    y = "Percentage (%)"
+  )+
+  theme_minimal()+
+  theme(
+  legend.position = "none",
+  plot.title = element_text(size = 16),
+  axis.title.x = element_text(size = 12),
+  axis.title.y = element_text(size = 12),
+  strip.text = element_text(size = 14)
+  )
+  
+#save output of boxplots
+ggsave(filename = here("Outputs","Vegetation_Cover_Dist_by_Restoration_Treatment.jpg"),width = 10, height = 6)
+```
+
+Interestingly, invasive grass levels appear highest in control plots, which is not what I was expecting. I will have to explore this further in my thesis research.
+
+Native woody understory has the tightest distribution and is highest on average in control plots. This is unsurprising since fire disturbance has not directly affected these areas. Planted plots however show much higher levels of native understory than unplanted plots, and sometimes even more than control plots. It seems that or more species may be driving this, and it will be interesting to next unpack which those are.
+
+Total canopy cover is low throughout the site, including in the control plots. The area is not naturally a closed-canopy ecosystem and canopy representation varies considerably across plots. However, it is highest on average in control plots, highly variable in planted plots, and almost nonexistent in unplanted plots. Like with the understory, I want to evaluate differences by canopy species to see where they are distributed.
+
+To visualize distributions of selected understory and canopy species, the same workflow can be altered slightly to create boxplots for selected species to observe how their distributions vary across treatment types. I'm using the dataframe I created listing all understory and overstory species, and filtering the select species I want to visualize.
+
+```{r}
+#| label: Understory box plots for selected species
+#| fig-height: 10
+#| fig-width: 10
+#| message: false
+#| warning: false
+#| results: hide
+
+#convert cover type data to long format for graphing
+CombinedCover_Pct_Long <- CombinedCover_Pct|>
+  pivot_longer(
+    cols = AndGlo:SopChrCan,
+    names_to = "Veg_Type",
+    values_to = "Percentages")
+
+#save long data format
+write_csv(CombinedCover_Pct_Long,file = here("Data","LongData","CombinedCover_Pct_Long.csv"))
+
+#ensure treatments are factors
+CombinedCover_Pct_byType_Long$Augment <- as.factor(CombinedCover_Pct_byType_Long$Augment)
+CombinedCover_Pct_byType_Long$Times_Burned <- as.factor(CombinedCover_Pct_byType_Long$Times_Burned)
+
+#ggplot boxplot showing distributions of understory native species by treatment
+CombinedCover_Pct_Long |>
+  #filter native understory species of interest
+  filter(Veg_Type %in% c("MetPol", "AcaKoa", "StyTam","DodVis")) |>
+  ggplot(aes(x = Augment,
+             y = Percentages,
+             fill = Augment)) +
+  geom_boxplot(alpha = 0.7, outlier.shape = 16) +
+  facet_wrap(~ Veg_Type,
+             labeller = as_labeller(c(
+               "MetPol" = "*M. polymorpha*",
+               "AcaKoa"  = "*A. koa*",
+               "StyTam"  = "*S. tameiameiae*",
+               "DodVis" = "*D. viscosa*"
+             ))) +
+  scale_fill_manual(values = c(
+    "Control" = "steelblue",
+    "No" = "darkorange",
+    "Yes" = "seagreen"
+  )
+  )+
+  scale_y_continuous()+
+  labs(
+    title = "Select Understory Native Species by Restoration Treatment",
+    x = "Replanted?",
+    y = "Percentage (%)"
+  )+
+  theme_minimal()+
+  theme(
+    legend.position = "none",
+    plot.title = element_text(size = 16),
+    axis.title.x = element_text(size = 12),
+    axis.title.y = element_text(size = 12),
+    strip.text = element_markdown(size = 14)
+  )
+
+#save output of boxplots
+ggsave(filename = here("Outputs","Vegetation_Cover_Dist_Native_Understory_Restoration_Treatment.jpg"),width = 10, height = 6)
+
+#ggplot boxplot showing distributions of canopy species by treatment
+CombinedCover_Pct_Long |>
+  #filter main canopy species
+  filter(Veg_Type %in% c("MetPolCan", "AcaKoaCan", "MyrFayCan")) |>
+  ggplot(aes(x = Augment,
+             y = Percentages,
+             fill = Augment)) +
+  geom_boxplot(alpha = 0.7, outlier.shape = 16) +
+  facet_wrap(~ Veg_Type,
+             labeller = as_labeller(c(
+               "MetPolCan" = "*M. polymorpha* Canopy",
+               "AcaKoaCan"  = "*A. koa* Canopy",
+               "MyrFayCan"  = "*M. faya* Canopy"
+             ))) +
+  scale_fill_manual(values = c(
+    "Control" = "steelblue",
+    "No" = "darkorange",
+    "Yes" = "seagreen"
+  )
+  )+
+  scale_y_continuous()+
+  labs(
+    title = "Species Canopy Cover by Restoration Treatment",
+    x = "Replanted?",
+    y = "Percentage (%)"
+  )+
+  theme_minimal()+
+  theme(
+    legend.position = "none",
+    plot.title = element_text(size = 16),
+    axis.title.x = element_text(size = 12),
+    axis.title.y = element_text(size = 12),
+    strip.text = element_markdown(size = 14)
+  )
+
+ggsave(filename = here("Outputs","Canopy_Species_by_Restoration_Treatment.jpg"),width = 10, height = 6)
+```
+
+The boxplot results are interesting. Here are some quick observations:
+
+- Understory *A. koa* and *D. viscosa* had higher cover percentages in planted plots, exceeding levels found even in the unburned reference woodland. *D. viscosa* seems much more likely to appear in planted plots than any other treatment, while understory *A. koa* has low average cover in general but substantial understory *A. koa* only occurs in planted plots. Both species were heavily re-seeded and re-planted across the burn scar and their increased representation in planted plots is very interesting. The 2010 study also documented increased *A. koa* representation in planted plots, a trend that may be continuing.
+
+- By contrast, both *M. polymorpha* and *S. tameiameiae* have greater cover in unburned control plots. *M. polymorpha* seems equally distributed across the burn plots. *S. tameiameiae* has higher average cover in the planted plots versus the unplanted plots, but both are a clear reduction from the control plots. Both species are very slow growing, with low germination rates. Though they are keystone species in the area, they were considered to be poorly adapted to fire and were not part of the targeted restoration effort. Their representation in the burn scar is a result of natural recovery.
+
+- *A. koa* canopy is higher on average in planted plots, even more than is observed in the control plots. There is a subset of planted plots with high *A. koa* canopy cover that pulls the total distribution higher. Canopy cover is uniformly low in unplanted plots, perhaps further evidence of its association with restoration at the site.
+
+- *M. polymorpha* canopy is only substantial in control plots, reflecting what I observed on the ground. Because it is such a slow-growing species, it takes decades to develop the crown spread to cast significant shade. Canopy cover is almost non-existent in the burn scar, since all the trees were top-killed in 2000 (Loh 2007).
+
+- While *M. faya* distributions vary across treatments, I believe they are heavily influenced by the effect of semi-regular *M. faya* removal, which had recently taken place in some plots prior to data collection. Clearly felled M. faya trees were marked as dead felled *M. faya* rather than intact canopy. I am not ready to interpret the role of *M. faya* canopy until factoring in felling as a covariate.
+
+<h3>Data Analysis Part 3: Interpreting correlations between vegetation types and selected species</h3>
+
+As I mentioned above, three distinct vegetation types seemed to predominate across the site. I wanted to understand whether any pairwise correlative relationships could be identified between them. These correlations form the first part of my thesis hypotheses and are as follows:
+
+- **Ha:** Canopy cover will be negatively correlated with invasive grass cover and positively correlated with native understory shrub cover, while native understory shrub cover and invasive grass cover will be negatively correlated.
+
+  **H0:** Canopy cover, native understory shrub cover, and invasive grass cover will show no statistically significant correlations with one another.
+
+To investigate this question, I constructed correlation tests between each combination of the three main vegetation types. I chose a non-parametric Spearman rank-order test because my data is highly skewed, especially with canopy being minimal or absent in so many plots. Additionally, because my data are percentages, they are artificially constrained in a way that continuous data is not. For these reasons I believe a non-parametric statistical test is the appropriate choice, despite being less statistically powerful.
+
+```{r}
+#| label: Evaluating correlations between primary vegetation types
+#| results: markup
+#| warning: false
+
+#replace all NA values with 0
+CombinedCover_Pct_byType <- CombinedCover_Pct_byType|>
+  mutate(across(where(is.numeric), ~ replace_na(.x, 0)))
+
+
+#Non-parametric Spearman correlation tests
+
+#Canopy vs. Invasive grass
+cor.test(
+  CombinedCover_Pct_byType$Total_Can, 
+  CombinedCover_Pct_byType$Invasive_Grass, 
+  method = "spearman"
+)
+
+#Canopy vs. Native woody understory
+cor.test(
+  CombinedCover_Pct_byType$Total_Can, 
+  CombinedCover_Pct_byType$Native_Woody, 
+  method = "spearman"
+)
+
+#Native Woody Understory vs. Invasive Grass
+cor.test(
+  CombinedCover_Pct_byType$Native_Woody, 
+  CombinedCover_Pct_byType$Invasive_Grass, 
+  method = "spearman"
+)
+```
+
+Across all plots, neither total canopy cover or native woody understory cover correlate significantly with invasive grass cover. This corresponds to my earlier boxplot showing that invasive grass levels were surprisingly highest in control plots. The data seems to suggest that invasive grass can and does establish regardless of canopy cover or the presence of native shrubs. This supports my field observations, as I often noticed invasive grass growing directly up and through native shrubs.
+
+The Spearman test did show, encouragingly, that canopy cover has significant and moderate positive correlation with native understory shrub cover. Whether canopy directly drives the increased development of understory shrubs or whether the correlation is due to other factors, such as co-planting of *A. koa* and *D. viscosa* during restoration, for example, is unknown.
+
+I want to visualize my significant correlation in a scatter plot with a non-linear smoothing line to understand it better. Because my data is non-parametric, I want my smoother to be flexible and not over-fit a linear trend that is not supported by the data.
+
+```{r}
+#| label: Plot of Native Canopy v. Native Understory Correlation
+#| fig-height: 10
+#| fig-width: 10
+#| message: false
+#| warning: false
+#| results: markup
+
+ggplot(CombinedCover_Pct_byType, aes(x = Total_Can, y = Native_Woody)) +
+  geom_point(aes(color = Augment), size = 3, alpha = 0.8) +
+  geom_smooth(method = "loess", span = 1, color = "black", se = TRUE, alpha = 0.15) +
+  labs(title = "Correlation of Canopy and Native Woody Understory Cover",
+       subtitle = "ρ = 0.36, p = 0.0097, n = 50",
+    x = "Total Canopy Cover (%)",
+    y = "Native Woody Shrub (%)",
+    color = "Augmentation Status"
+  ) +
+  scale_color_manual(values = c(
+    "Control" = "steelblue",
+    "No" = "darkorange",
+    "Yes" = "seagreen"
+  ))+
+  theme_minimal() +
+  theme(plot.title = element_text(size = 16),
+        plot.subtitle = element_text(size = 14))
+
+ggsave(filename = here("Outputs","Canopy_Native_Understory_Corr_Plot.jpg"),
+                       width = 10,
+                       height = 10)
+```
+
+The plotted correlation shows strong clustering of non-canopy plots at or near zero. Understory shrub cover remains variable at low canopy levels, suggesting that understory shrubs can establish even without canopy present. As canopy cover increases, though, native understory woody shrub cover also increases. The smoothing fit widens as the canopy cover increases, reflecting the smaller number of sampling plots to draw data from and increasing the predictive uncertainty.
+
+As with my boxplot analysis, I would like to further investigate the relationship between canopy cover and understory woody shrub cover by testing whether one or several of the canopy species is driving this observed trend.
+
+```{r}
+#| label: Evaluating correlations between canopy and understory shrubs by canopy species
+#| results: markup
+#| warning: false
+
+#first I will stitch the two percentage datasets using inner join
+CombinedCover_allVariables_Pct <- inner_join(
+  CombinedCover_Pct,
+  CombinedCover_Pct_byType,
+  by = c("Plot_ID","Times_Burned","Augment")
+)|>
+  #replace all NA values with 0
+  mutate(across(where(is.numeric), ~ replace_na(.x, 0)))
+
+#Non-parametric Spearman correlation tests
+
+#M. polymorpha canopy vs. Native woody understory
+cor.test(
+  CombinedCover_allVariables_Pct$MetPolCan, 
+  CombinedCover_allVariables_Pct$Native_Woody, 
+  method = "spearman"
+)
+
+#A. koa canopy vs. Native woody understory
+cor.test(
+  CombinedCover_allVariables_Pct$AcaKoaCan, 
+  CombinedCover_allVariables_Pct$Native_Woody, 
+  method = "spearman"
+)
+
+#M. faya canopy vs. Native woody understory
+cor.test(
+  CombinedCover_allVariables_Pct$MyrFayCan, 
+  CombinedCover_allVariables_Pct$Native_Woody, 
+  method = "spearman"
+)
+```
+
+The results of these tests suggest that *A. koa* is primarily responsible for driving this increase in understory native woody cover, as the other correlations were not significant. The test also suggests a moderate degree of positive correlation (ρ = 0.39). This is potentially exciting, as *A. koa*, especially as canopy, was shown to appear more often in planted plots both in the 2010 survey and in preliminary inspections of my collected data. *A. koa* is a legume that fixes soil nitrogen, and grows much more rapidly than *M. polymorpha*, the other dominant native canopy tree. Lastly, it germinates easily and recruits heavily in the understory. These are aspects of its ecology that are worth investigating further
+
+Like before, I want to visualize this significant correlation as a scatter plot:
+
+```{r}
+#| label: Plot of A. koa Canopy v. Native Understory Correlation
+#| fig-height: 10
+#| fig-width: 10
+#| message: false
+#| warning: false
+#| results: markup
+
+ggplot(CombinedCover_allVariables_Pct, aes(x = AcaKoaCan, y = Native_Woody)) +
+  geom_point(aes(color = Augment), size = 3, alpha = 0.8) +
+  geom_smooth(method = "loess", span = 1, color = "black", se = TRUE, alpha = 0.15) +
+  labs(title = "Correlation of *A. koa * Canopy and Native Woody Understory Cover",
+       subtitle = "ρ = 0.39, p = 0.0057, n = 50",
+       x = "Total Canopy Cover (%)",
+       y = "Native Woody Shrub (%)",
+       color = "Augmentation Status"
+  ) +
+  scale_color_manual(values = c(
+    "Control" = "steelblue",
+    "No" = "darkorange",
+    "Yes" = "seagreen"
+  ))+
+  theme_minimal() +
+  theme(plot.title = element_markdown(size = 16),
+        plot.subtitle = element_text(size = 14))
+
+ggsave(filename = here("Outputs","AcaKoaCanopy_Native_Understory_Corr_Plot.jpg"),
+       width = 10,
+       height = 10)
+```
+
+While I do see a trend in the plot, I am cautious about over-interpretation of this particular correlation since so many plots contain little to no *A. koa* canopy. It seems difficult to draw strong conclusions from this number of points, and the wide range of the smoothing curve suggests uncertainty in the data. Still, this is something I want to investigate further in my research. Any additional evidence suggesting that *A. koa* restoration directly or indirectly improves native understory cover could help support its inclusion as a primary future restoration species. I do also want to test further whether my data is sufficiently powerful to draw such conclusions from.
+
+<h3>Data Analysis Part 4: Vegetation Community Analysis with Nonmetric Multidimensional Scaling (NMDS)</h3>
+
+Multivariate analysis is a powerful statistical approach in community ecology to understand how multiple species co-vary across treatment types. The goal of this type of analysis is to identify meaningful similarities/differences between pairs or groups of species across plots in order to understand how observed vegetation communities resemble or differ one another. This approach allows for integration of many different species variables into a single analysis. Discrete clustering of plots, especially when it coincides with defined treatment factors, provides evidence of potentially significant treatments.
+
+Because my data is non-parametric, I am running a Nonmetric Multidimensional Scaling (NMDS) ordination using the metaMDS() function from the vegan package. While a Principal Component Analysis (PCA) is most common ordination type in multivariate community ecology analyses, it is less able to accurately interpret non-parametric datasets, especially those like mine with highly skewed data and lots of zero values. Typically this analysis includes a statistical model such as a PERMANOVA, but I am just showing the workflow to create a visual plot with the ordination data as a preliminary exploration.
+
+Because it's impossible to mentally conceptualize how data covaries across dozens of dimensions, the visual plot compresses the total axes to a much smaller number (ideally 2, somtimes 3) so ordination can be interpreted. This compression inevitably leads to distortion of the ordination, at times distorting relationships too much for the output to be interpretable. To avoid excessive distortion, the metaMDS function includes a stress test diagnostic. Ideal stress values are generally below 0.2. If stress values are too high, it often necessitates adding another dimension to the projection. In my analysis, I had to settle on 3 dimensions to keep my stress value below this threshold.
+
+For this analysis, I wanted to also include burn number (0 v. 1x v. 2x burn) as a treatment alongside restoration. I suspect that community differences may be driven by this treatment as well, and I want to see how plots separate in multivariate space when both treatments are evaluated. I assigned burn number as a categorical variable, which the vegan package groups as per-factor averages, so they would be interpretable on my plot as centroids alongside 95% confidence ellipses for restoration treatments. I also chose to show vectors for all species whose plot abundance increases significantly along an axis/axes within the multivariate space (p \< 0.05) and with an effect size explaining at least 20% of the variance of that species across plots. The direction and length of these species vectors shows how strongly they are associated with movement towards distinct regions of multivariate space and whether they move towards treatment factors.
+
+```{r}
+#| label: Constructing NMDS projection to understand vegetation community relationships
+#| fig-height: 10
+#| fig-width: 10
+#| message: false
+#| warning: false
+#| results: hide
+
+#clean dataset for nmds
+CombinedCover_Pct <- CombinedCover_Pct|>
+  #remove column for no canopy to avoid drowning out results
+  select(-any_of("NoCan")) |>
+  #ensure treatments are factors
+  mutate(Augment = as.factor(Augment),
+    Times_Burned = as.factor(Times_Burned),
+    #replace all NA values with 0, necessary for NMDS
+    across(where(is.numeric), ~ replace_na(.x, 0)))
+
+#define species columns and save as dataframe
+veg_columns <- CombinedCover_Pct|>
+  select(4:ncol(CombinedCover_Pct))|>
+  #filter out all species appearing in less than three plots (for easier interpretation)
+  select(where(~ sum(.x > 0) >= 3))
+
+#Running NMDS using metaMDS function from vegan package#
+
+#set random starting point
+set.seed(1738) #ayy...I'm like hey what's up hello
+
+#NMDS ordination using Bray-Curtis Dissimilarity method, 3 dimensions
+nmds <- metaMDS(veg_columns, distance = "bray", k = 3, trymax = 100, trace = FALSE)
+
+#check stress test fit, looks good
+print(nmds$stress)
+
+# Fit species vectors and burn centroids across all 3 dimensions
+species_vectors  <- envfit(nmds, veg_columns, permutations = 999, choices = 1:3)
+burn_number_factors <- envfit(nmds, (CombinedCover_Pct|>
+                              #identify treatment column for burn number
+                              select(Times_Burned)),
+                              permutations = 999, choices = 1:3)
+
+# Extract and filter vectors for significant species
+sig_species_vectors <- scores(species_vectors,display = "vectors")|>
+  as_tibble(rownames = "Label")|>
+  #extract r2 and p-values from nmds object and add as columns
+  mutate(
+    pval  = species_vectors$vectors$pvals,
+    r2 = species_vectors$vectors$r)|>
+  #show only significant species that account for at least 20% variance
+  filter(pval < 0.05, r2 >= 0.2)
+
+# Extract burn centroids for plotting
+burn_centroids <- scores(burn_number_factors, display = "factors")|>
+    as_tibble(rownames = "Label")|>
+  #make label names nicer
+    mutate(Label = fct_recode(
+      Label,
+      "Unburned" = "Times_Burned0",
+      "1 Burn"   = "Times_Burned1",
+      "2 Burns"  = "Times_Burned2"))
+
+  #extract NMDS coordinates and assign treatment variables to all 50 field plots
+plot_scores <- scores(nmds, display = "sites", choices = 1:3) |>
+  as_tibble()|>
+  #stitch treatment factors to field plots
+  bind_cols(CombinedCover_Pct|>
+              select(Augment,Times_Burned))
+
+# Rescale plot features for readibility 
+#calculate maximum size of plot using absolute distance
+max_plot_size <- max(abs(c(plot_scores$NMDS1, plot_scores$NMDS2, plot_scores$NMDS3)))
+#calculate maximum arrow vector length with pythagorean theorem, sqrt/(a2+b2+c2)
+max_arrow_length <- max(sqrt(sig_species_vectors$NMDS1^2 + sig_species_vectors$NMDS2^2 + sig_species_vectors$NMDS3^2))
+#calculate multiplier to ensure longest arrow is 75% of plot
+arrow_constant <- ((max_plot_size * 0.75)/max_arrow_length)
+#rescale vector arrows using arrow_size argument\
+sig_species_vectors_scaled <- sig_species_vectors|>
+  mutate(
+    NMDS1 = NMDS1 * arrow_constant,
+    NMDS2 = NMDS2 * arrow_constant,
+    NMDS3 = NMDS3 * arrow_constant
+  )
+
+#combine centroid and species vector labels into one data object so ggrepel works correctly
+all_plot_labels <- bind_rows(
+  Species = sig_species_vectors_scaled|>
+    select(NMDS1,NMDS2,NMDS3,Label),
+  Burn_Number = burn_centroids|>
+    select(NMDS1,NMDS2,NMDS3,Label),
+  #new column so ggplot can differentiate labels
+  .id = "Label_Type")
+
+#building the three ggplots examining each interaction of the three axes
+#ggplot of axes 1 and 2
+ggplot(plot_scores, aes(x = NMDS1, y = NMDS2)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "lightgrey") +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "lightgrey") +
+  #add plot points with colors and shapes
+  geom_point(aes(color = Augment, shape = Times_Burned), size = 3, alpha = 0.8)+
+  #ellipse with 95% confidence interval around my augmentation treatments
+  stat_ellipse(aes(color = Augment), level = 0.95, linewidth = 0.8) +
+  #adding species vector arrows
+  geom_segment(
+    data = sig_species_vectors_scaled,
+    aes(x = 0, y = 0, xend = NMDS1, yend = NMDS2),
+    arrow = arrow(length = unit(0.25, "cm"), type = "closed"),
+    color = "black", linewidth = 0.7
+  ) +
+  #adding burn centroids
+  geom_point(data = burn_centroids, aes(x = NMDS1, y = NMDS2), shape = 18, size = 5, color = "red") +
+  #adding labels to plot with ggrepel
+  geom_label_repel(
+    data = all_plot_labels,
+    aes(x = NMDS1, y = NMDS2, label = Label, color = Label_Type),
+    fontface = "bold", size = 3.2, fill = alpha("white", 0.85), label.size = 0.2,
+    box.padding = 0.45, point.padding = 0.25, force = 3,
+    min.segment.length = 0, segment.color = "darkgrey",
+    max.overlaps = Inf, show.legend = FALSE
+  ) +
+  scale_color_manual(
+    name   = "Restoration",
+    values = c("Control" = "steelblue", "No" = "darkorange", "Yes" = "seagreen", "Species" = "black", "Burn_Number" = "red"),
+    breaks = c("Control", "No", "Yes")
+  ) +
+  coord_fixed() +
+  theme_bw() +
+  labs(
+    title = "NMDS Axes 1 vs. 2 (Species with p < 0.05 and r2 > 0.2)",
+    subtitle = "Stress Value: 0.163 | Method: Bray-Curtis Dissimilarity",
+    x = "NMDS1", y = "NMDS2", shape = "Times Burned")
+
+ggsave(filename = here("Outputs","NMDS_Axes_1_2.jpg"),
+       width = 12,
+       height = 10)
+  
+#ggplot of axes 1 and 3
+ggplot(plot_scores, aes(x = NMDS1, y = NMDS3)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "lightgrey") +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "lightgrey") +
+  #add plot points with colors and shapes
+  geom_point(aes(color = Augment, shape = Times_Burned), size = 3, alpha = 0.8)+
+  #ellipse with 95% confidence interval around my augmentation treatments
+  stat_ellipse(aes(color = Augment), level = 0.95, linewidth = 0.8) +
+  #adding species vector arrows
+  geom_segment(
+    data = sig_species_vectors_scaled,
+    aes(x = 0, y = 0, xend = NMDS1, yend = NMDS3),
+    arrow = arrow(length = unit(0.25, "cm"), type = "closed"),
+    color = "black", linewidth = 0.7
+  ) +
+  #adding burn centroids
+  geom_point(data = burn_centroids, aes(x = NMDS1, y = NMDS3), shape = 18, size = 5, color = "red") +
+  #adding labels to plot with ggrepel
+  geom_label_repel(
+    data = all_plot_labels,
+    aes(x = NMDS1, y = NMDS3, label = Label, color = Label_Type),
+    fontface = "bold", size = 3.2, fill = alpha("white", 0.85), label.size = 0.2,
+    box.padding = 0.45, point.padding = 0.25, force = 3,
+    min.segment.length = 0, segment.color = "darkgrey",
+    max.overlaps = Inf, show.legend = FALSE
+  ) +
+  scale_color_manual(
+    name   = "Restoration",
+    values = c("Control" = "steelblue", "No" = "darkorange", "Yes" = "seagreen", "Species" = "black", "Burn_Number" = "red"),
+    breaks = c("Control", "No", "Yes")
+  ) +
+  coord_fixed() +
+  theme_bw() +
+  labs(
+    title = "NMDS Axes 1 vs. 3 (Species with p < 0.05 and r2 > 0.2)",
+    subtitle = "Stress Value: 0.163 | Method: Bray-Curtis Dissimilarity",
+    x = "NMDS1", y = "NMDS3", shape = "Times Burned")
+
+ggsave(filename = here("Outputs","NMDS_Axes_1_3.jpg"),
+       width = 12,
+       height = 10)
+  
+#ggplot of axes 2 and 3
+ggplot(plot_scores, aes(x = NMDS2, y = NMDS3)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "lightgrey") +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "lightgrey") +
+  #add plot points with colors and shapes
+  geom_point(aes(color = Augment, shape = Times_Burned), size = 3, alpha = 0.8)+
+  #ellipse with 95% confidence interval around my augmentation treatments
+  stat_ellipse(aes(color = Augment), level = 0.95, linewidth = 0.8) +
+  #adding species vector arrows
+  geom_segment(
+    data = sig_species_vectors_scaled,
+    aes(x = 0, y = 0, xend = NMDS2, yend = NMDS3),
+    arrow = arrow(length = unit(0.25, "cm"), type = "closed"),
+    color = "black", linewidth = 0.7
+  ) +
+  #adding burn centroids
+  geom_point(data = burn_centroids, aes(x = NMDS2, y = NMDS3), shape = 18, size = 5, color = "red") +
+  #adding labels to plot with ggrepel
+  geom_label_repel(
+    data = all_plot_labels,
+    aes(x = NMDS2, y = NMDS3, label = Label, color = Label_Type),
+    fontface = "bold", size = 3.2, fill = alpha("white", 0.85), label.size = 0.2,
+    box.padding = 0.45, point.padding = 0.25, force = 3,
+    min.segment.length = 0, segment.color = "darkgrey",
+    max.overlaps = Inf, show.legend = FALSE
+  ) +
+  scale_color_manual(
+    name   = "Restoration",
+    values = c("Control" = "steelblue", "No" = "darkorange", "Yes" = "seagreen", "Species" = "black", "Burn_Number" = "red"),
+    breaks = c("Control", "No", "Yes")
+  ) +
+  coord_fixed() +
+  theme_bw() +
+  labs(
+    title = "NMDS Axes 2 vs. 3 (Species with p < 0.05 and r2 > 0.2)",
+    subtitle = "Stress Value: 0.163 | Method: Bray-Curtis Dissimilarity",
+    x = "NMDS1", y = "NMDS3", shape = "Times Burned")
+  
+ggsave(filename = here("Outputs","NMDS_Axes_2_3.jpg"),
+       width = 12,
+       height = 10)
+  
+  
+```
+
+Some thoughts I have after looking at this plot:
+
+- There seems to be clear separation of field plots according to burn number, especially with the twice-burned plots. This suggests that while a single burn alters a community relative to the reference baseline, two burns causes a further shift towards a suite of invasive grasses and forbs not generally encountered in either the control or once-burned plots. This may suggest that despite restoration, areas that have been severely degraded by multiple fire events may not respond as effectively to restoration.
+
+- The control plots occupy a much smaller confidence ellipse, suggesting their community composition is much more consistent than that of the burn plots. Vector arrows for natives like *M. polymorpha, Vaccinium reticulatium,* and *Morelotia gahniiformis* point clearly towards the control plots, indicating their role in differentiating this community from those in the burn. None of these species were observed as often outside the control plots, suggesting they may only thrive in more developed communities with higher ecosystem function.
+
+- There is strong overlap of the two restoration treatment ellipses, and both ellipses are much larger than for the control group. This suggests much more variation of community types across these treatment groups. However, every orientation of the axes shows that the two ellipses, though overlapping, do not occupy the exact same space. Where there is divergence between the groups, it is consistently *A. koa* understory and canopy as well as *D. viscosa* pointing towards that divergence. This suggests they may drive differences between planted and unplanted plots, though obviously a statistical model will be necessary to determine this more carefully. Additionally, the common native fern *Pteridium aquilinium* also appears most often alongside *A. koa* and *D. viscosa*, though *P. aquilinium* was not a restoration species.
+
+<h3>Broad Trends to Investigate Further</h3>
+
+After constructing the three analyses, I have these broad questions in mind as I continue my research:
+
+- A. koa and D. viscosa appear much more in replanted plots. Is their co-occurrence due entirely to being augmented together, or does one drive establishment of the other? Does A. koa, a well-known nitrogen fixer, potentially create more favorable conditions for other species to establish?
+
+- Given the apparent reduction in native species cover in the 2x burn area across both planted and unplanted plots, is there a threshold for ecosystem function that has to be met for restoration to be effective?
+
+- How do environmental factors like rainfall, elevation, and slope aspect affect community composition? Do restoration effects still appear after controlling for all of these covariates?
+
+<h3>Citations</h3>
+
+- D’Antonio, Carla M., and Peter M. Vitousek. 1992. “Biological Invasions by Exotic Grasses, the Grass/Fire Cycle, and Global Change.” *Annual Review of Ecology and Systematics 23*: 63–87.
+
+- Ellsworth, Lisa M., Creighton M. Litton, Alexander P. Dale, and Tomoaki Miura. 2014. “Invasive grasses change landscape structure and fire behavior in Hawaii.” *Applied Vegetation Science 17*, no. 4: 680–689.
+
+- Loh, Rhonda K., S. McDaniel‑Schultz, D. Benitez, M. Schultz, D. Palumbo, A. Ainsworth, K. Smith, T. Tunison, and M. Vaidya**.** 2007. Rehabilitation of Seasonally Dry ʻŌhiʻa Woodlands and Mesic koa Forest Following the Broomsedge Fire, Hawaiʻi Volcanoes National Park. *Pacific Cooperative Studies Unit Technical Report No. 147.* University of Hawaiʻi at Mānoa, Department of Botany, Honolulu, HI.
+
+- Trauernicht, Clay, Elizabeth Pickett, Christian P. Giardina, Creighton M. Litton, Susan Cordell, and Andrew Beavers. 2015. “The contemporary scale and context of wildfire in Hawai’i.” *Pacific Science 69*, no. 4: 427–444.
+
+- Wasser, M., McDaniel, S., & Loh, R. 2014. Community vegetation changes 10 years following large-scale rehabilitation of seasonally dry ‘ōhi‘a woodlands in the Broomsedge Burn, Hawaii Volcanoes National Park. National Park Service, Hawaiʻi Volcanoes National Park, Resources Management Division; Pacific Cooperative Studies Unit.
+

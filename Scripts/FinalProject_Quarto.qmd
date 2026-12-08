@@ -31,7 +31,7 @@ library(ggrepel)
 
 For my final project I am presenting some of the data explorations I have done around my thesis research. My research focuses on the successional response of Hawaiian native plant communities to novel fire regimes. Over the past century, invasive plant introductions (especially invasive grasses) and anthropogenic ignitions have greatly increased the intensity and frequency of wildfire events in Hawaii (Trauernicht et al 2015). When these fires encroach on native ecosystems, a positive-feedback loop commonly referred to as the grass-fire cycle (Vitousek et al. 1992, Ellsworth et al. 2014) exacerbates the effects of wildfire over time, as invasive grasses are well-suited to recover from fire, while many native species are not. Over repeated burns this both increases the level of invasive grass cover while decreasing native vegetation cover, eventually inducing biome shift to a permanent fire-prone savanna ecosystem.
 
-![A native kolea (*Myrsine lessertiana*) tree amidst a sea of invasive grass, Pu'u Wa'awa'a, Hawai'i Island](images/GrassFire.jpg-01.jpg){style="gray" width="238"}
+![A native kolea (*Myrsine lessertiana*) tree amidst a sea of invasive grass, Pu'u Wa'awa'a, Hawai'i Island](images/GrassFire.jpg-01.jpg){style="gray" width="391"}
 
 My central research question is whether targeted restoration with native plant species after wildfire events could counteract the destructive effects of the grass-fire cycle. In the immediate aftermath of a burn, before re-establishment of invasive grasses, can aggressive replanting and reseeding with native species create the lasting native vegetation structure necessary to sustain durable native presence over the long term?
 
@@ -196,7 +196,7 @@ UnderstoryCover_Tally <- Species_Matrix(data = UnderstoryData_Raw, output = here
 #running the function for overstory
 OverstoryCover_Tally <- Species_Matrix(data = OverstoryData_Raw, output = here("Data","WideData","Species_OverstoryCover_Tally.csv"))
 
-#use inner join to combine datasets, convert to percentages, and assign treatment factors
+#use inner join to combine datasets
 CombinedCover_Pct <- inner_join(
   UnderstoryCover_Tally,
   OverstoryCover_Tally,
@@ -685,7 +685,7 @@ sig_species_vectors_scaled <- sig_species_vectors|>
     NMDS3 = NMDS3 * arrow_constant
   )
 
-#combine centroids and species vectors into one data object so ggrepel works correctly
+#combine centroid and species vector labels into one data object so ggrepel works correctly
 all_plot_labels <- bind_rows(
   Species = sig_species_vectors_scaled|>
     select(NMDS1,NMDS2,NMDS3,Label),
@@ -831,6 +831,16 @@ Some thoughts I have after looking at this plot:
 - The control plots occupy a much smaller confidence ellipse, suggesting their community composition is much more consistent than that of the burn plots. Vector arrows for natives like *M. polymorpha, Vaccinium reticulatium,* and *Morelotia gahniiformis* point clearly towards the control plots, indicating their role in differentiating this community from those in the burn. None of these species were observed as often outside the control plots, suggesting they may only thrive in more developed communities with higher ecosystem function.
 
 - There is strong overlap of the two restoration treatment ellipses, and both ellipses are much larger than for the control group. This suggests much more variation of community types across these treatment groups. However, every orientation of the axes shows that the two ellipses, though overlapping, do not occupy the exact same space. Where there is divergence between the groups, it is consistently *A. koa* understory and canopy as well as *D. viscosa* pointing towards that divergence. This suggests they may drive differences between planted and unplanted plots, though obviously a statistical model will be necessary to determine this more carefully. Additionally, the common native fern *Pteridium aquilinium* also appears most often alongside *A. koa* and *D. viscosa*, though *P. aquilinium* was not a restoration species.
+
+<h3>Broad Trends to Investigate Further</h3>
+
+After constructing the three analyses, I have these broad questions in mind as I continue my research:
+
+- A. koa and D. viscosa appear much more in replanted plots. Is their co-occurrence due entirely to being augmented together, or does one drive establishment of the other? Does A. koa, a well-known nitrogen fixer, potentially create more favorable conditions for other species to establish?
+
+- Given the apparent reduction in native species cover in the 2x burn area across both planted and unplanted plots, is there a threshold for ecosystem function that has to be met for restoration to be effective?
+
+- How do environmental factors like rainfall, elevation, and slope aspect affect community composition? Do restoration effects still appear after controlling for all of these covariates?
 
 <h3>Citations</h3>
 

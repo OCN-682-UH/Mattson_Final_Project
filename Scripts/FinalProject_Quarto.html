@@ -135,7 +135,7 @@ Project Background
 <p>For my final project I am presenting some of the data explorations I have done around my thesis research. My research focuses on the successional response of Hawaiian native plant communities to novel fire regimes. Over the past century, invasive plant introductions (especially invasive grasses) and anthropogenic ignitions have greatly increased the intensity and frequency of wildfire events in Hawaii (Trauernicht et al 2015). When these fires encroach on native ecosystems, a positive-feedback loop commonly referred to as the grass-fire cycle (Vitousek et al.&nbsp;1992, Ellsworth et al.&nbsp;2014) exacerbates the effects of wildfire over time, as invasive grasses are well-suited to recover from fire, while many native species are not. Over repeated burns this both increases the level of invasive grass cover while decreasing native vegetation cover, eventually inducing biome shift to a permanent fire-prone savanna ecosystem.</p>
 <div class="quarto-figure quarto-figure-center" style="gray">
 <figure class="figure">
-<p><img src="images/GrassFire.jpg-01.jpg" class="img-fluid figure-img" width="238"></p>
+<p><img src="images/GrassFire.jpg-01.jpg" class="img-fluid figure-img" width="391"></p>
 <figcaption>A native kolea (<em>Myrsine lessertiana</em>) tree amidst a sea of invasive grass, Pu’u Wa’awa’a, Hawai’i Island</figcaption>
 </figure>
 </div>
@@ -484,7 +484,7 @@ Data Analysis Part 1: Raw Data Structure and Function for Data
 <span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a><span class="co">#running the function for overstory</span></span>
 <span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a>OverstoryCover_Tally <span class="ot">&lt;-</span> <span class="fu">Species_Matrix</span>(<span class="at">data =</span> OverstoryData_Raw, <span class="at">output =</span> <span class="fu">here</span>(<span class="st">"Data"</span>,<span class="st">"WideData"</span>,<span class="st">"Species_OverstoryCover_Tally.csv"</span>))</span>
 <span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a><span class="co">#use inner join to combine datasets, convert to percentages, and assign treatment factors</span></span>
+<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a><span class="co">#use inner join to combine datasets</span></span>
 <span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a>CombinedCover_Pct <span class="ot">&lt;-</span> <span class="fu">inner_join</span>(</span>
 <span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a>  UnderstoryCover_Tally,</span>
 <span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a>  OverstoryCover_Tally,</span>
@@ -1038,7 +1038,7 @@ Data Analysis Part 4: Vegetation Community Analysis with Nonmetric Multidimensio
 <span id="cb27-74"><a href="#cb27-74" aria-hidden="true" tabindex="-1"></a>    <span class="at">NMDS3 =</span> NMDS3 <span class="sc">*</span> arrow_constant</span>
 <span id="cb27-75"><a href="#cb27-75" aria-hidden="true" tabindex="-1"></a>  )</span>
 <span id="cb27-76"><a href="#cb27-76" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb27-77"><a href="#cb27-77" aria-hidden="true" tabindex="-1"></a><span class="co">#combine centroids and species vectors into one data object so ggrepel works correctly</span></span>
+<span id="cb27-77"><a href="#cb27-77" aria-hidden="true" tabindex="-1"></a><span class="co">#combine centroid and species vector labels into one data object so ggrepel works correctly</span></span>
 <span id="cb27-78"><a href="#cb27-78" aria-hidden="true" tabindex="-1"></a>all_plot_labels <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
 <span id="cb27-79"><a href="#cb27-79" aria-hidden="true" tabindex="-1"></a>  <span class="at">Species =</span> sig_species_vectors_scaled<span class="sc">|&gt;</span></span>
 <span id="cb27-80"><a href="#cb27-80" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(NMDS1,NMDS2,NMDS3,Label),</span>
@@ -1207,6 +1207,15 @@ Data Analysis Part 4: Vegetation Community Analysis with Nonmetric Multidimensio
 <li><p>There seems to be clear separation of field plots according to burn number, especially with the twice-burned plots. This suggests that while a single burn alters a community relative to the reference baseline, two burns causes a further shift towards a suite of invasive grasses and forbs not generally encountered in either the control or once-burned plots. This may suggest that despite restoration, areas that have been severely degraded by multiple fire events may not respond as effectively to restoration.</p></li>
 <li><p>The control plots occupy a much smaller confidence ellipse, suggesting their community composition is much more consistent than that of the burn plots. Vector arrows for natives like <em>M. polymorpha, Vaccinium reticulatium,</em> and <em>Morelotia gahniiformis</em> point clearly towards the control plots, indicating their role in differentiating this community from those in the burn. None of these species were observed as often outside the control plots, suggesting they may only thrive in more developed communities with higher ecosystem function.</p></li>
 <li><p>There is strong overlap of the two restoration treatment ellipses, and both ellipses are much larger than for the control group. This suggests much more variation of community types across these treatment groups. However, every orientation of the axes shows that the two ellipses, though overlapping, do not occupy the exact same space. Where there is divergence between the groups, it is consistently <em>A. koa</em> understory and canopy as well as <em>D. viscosa</em> pointing towards that divergence. This suggests they may drive differences between planted and unplanted plots, though obviously a statistical model will be necessary to determine this more carefully. Additionally, the common native fern <em>Pteridium aquilinium</em> also appears most often alongside <em>A. koa</em> and <em>D. viscosa</em>, though <em>P. aquilinium</em> was not a restoration species.</p></li>
+</ul>
+<h3 class="anchored">
+Broad Trends to Investigate Further
+</h3>
+<p>After constructing the three analyses, I have these broad questions in mind as I continue my research:</p>
+<ul>
+<li><p>A. koa and D. viscosa appear much more in replanted plots. Is their co-occurrence due entirely to being augmented together, or does one drive establishment of the other? Does A. koa, a well-known nitrogen fixer, potentially create more favorable conditions for other species to establish?</p></li>
+<li><p>Given the apparent reduction in native species cover in the 2x burn area across both planted and unplanted plots, is there a threshold for ecosystem function that has to be met for restoration to be effective?</p></li>
+<li><p>How do environmental factors like rainfall, elevation, and slope aspect affect community composition? Do restoration effects still appear after controlling for all of these covariates?</p></li>
 </ul>
 <h3 class="anchored">
 Citations
