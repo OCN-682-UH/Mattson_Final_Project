@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Nick Mattson">
+
+<title>Thesis Data Exploration (OCN 682 Final Project)</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="FinalProject_Quarto_files/libs/clipboard/clipboard.min.js"></script>
+<script src="FinalProject_Quarto_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="FinalProject_Quarto_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="FinalProject_Quarto_files/libs/quarto-html/popper.min.js"></script>
+<script src="FinalProject_Quarto_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="FinalProject_Quarto_files/libs/quarto-html/anchor.min.js"></script>
+<link href="FinalProject_Quarto_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="FinalProject_Quarto_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="FinalProject_Quarto_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="FinalProject_Quarto_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="FinalProject_Quarto_files/libs/bootstrap/bootstrap-15c2f44b6d80dffbe0b66defcb0ea985.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="FinalProject_Quarto_files/libs/kePrint-0.0.1/kePrint.js"></script>
+
+<link href="FinalProject_Quarto_files/libs/lightable-0.0.1/lightable.css" rel="stylesheet">
+
+
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Thesis Data Exploration (OCN 682 Final Project)</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Nick Mattson </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Load Libraries</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(here)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(kableExtra)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(janitor)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(vegan)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggtext)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggrepel)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<h3 class="anchored">
+Project Background
+</h3>
+<p>For my final project I am presenting some of the data explorations I have done around my thesis research. My research focuses on the successional response of Hawaiian native plant communities to novel fire regimes. Over the past century, invasive plant introductions (especially invasive grasses) and anthropogenic ignitions have greatly increased the intensity and frequency of wildfire events in Hawaii (Trauernicht et al 2015). When these fires encroach on native ecosystems, a positive-feedback loop commonly referred to as the grass-fire cycle (Vitousek et al.&nbsp;1992, Ellsworth et al.&nbsp;2014) exacerbates the effects of wildfire over time, as invasive grasses are well-suited to recover from fire, while many native species are not. Over repeated burns this both increases the level of invasive grass cover while decreasing native vegetation cover, eventually inducing biome shift to a permanent fire-prone savanna ecosystem.</p>
+<div class="quarto-figure quarto-figure-center" style="gray">
+<figure class="figure">
+<p><img src="images/GrassFire.jpg-01.jpg" class="img-fluid figure-img" width="238"></p>
+<figcaption>A native kolea (<em>Myrsine lessertiana</em>) tree amidst a sea of invasive grass, Pu’u Wa’awa’a, Hawai’i Island</figcaption>
+</figure>
+</div>
+<p>My central research question is whether targeted restoration with native plant species after wildfire events could counteract the destructive effects of the grass-fire cycle. In the immediate aftermath of a burn, before re-establishment of invasive grasses, can aggressive replanting and reseeding with native species create the lasting native vegetation structure necessary to sustain durable native presence over the long term?</p>
+<h3 class="anchored">
+Study Site
+</h3>
+<p>While conducting background research into this topic last year, I found that land managers in Hawaii have applied this exact strategy after wildfires. Specifically, I learned about a large project to re-seed and re-plant an area in Hawaii Volcanoes National Park (HVNP) following the 1008 acre Broomsedge Fire in the summer of 2000. The pre-burn community was a seasonally-dry woodland composed primarily of large scattered ‘ōhi‘a (<em>Metrosideros polymorpha</em>) trees with a dense, low understory of native woody shrubs and heavy invasion by alien bunchgrasses (Wasser et al.&nbsp;2014). This is a great case study of increased wildfire behavior in Hawaiian ecosystems, as alien grasses caught and carried the fire, heavily top killing native woody vegetation throughout the burn. From 2001 to 2003, park staff outplanted and seeded an array of native plant species in 700 planting nodes across the burn scar (Loh et al.&nbsp;2007). Fifty 20m x 30m permanent plots were also established at the site to track community vegetation changes over time. Twenty plots are centered over restoration nodes, twenty are in areas not receiving restoration, and ten are in unburned adjacent woodland to serve as a reference for the site pre-burn (Wasser 2014).</p>
+<p>As an additional variable, all 20 of the burn plots southwest of Mauna Loa Road burned in 1977 as well as 2000, while the 20 burn plots northeast of the road only burned in 2000. The rest of the area has not burned in recorded history. Planted and unplanted plots are equally split between the once- and twice-burnt areas. Significant differences between plots due to burn number would provide more evidence that multiple burns induce additional changes in community composition.</p>
+<p>Plots were previously read in 2002-2004 and again in 2010. The 2002-2004 readings were focused primarily on outplant survivorship and magnitude of native seedlings, but broadly found that restoration led to significant differences in native recruitment and diversity (Loh 2007). The 2010 survey continued to find significant differences between planted and unplanted plots, with koa (<em>Acacia koa</em>) driving much of this observed difference as it was much more likely to establish in planted plots (Wasser 2014).</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/Broomsedge_Plots_Map.jpg" class="img-fluid figure-img"></p>
+<figcaption><strong>Figure 1:</strong> Map of permanent monitoring plots by treatment type</figcaption>
+</figure>
+</div>
+<p>My research aims to test the continued effectiveness of targeted restoration by re-reading all 50 plots and comparing plant species abundances across the different plot types to see if vegetation communities in planted plots continue to differ significantly from those in unplanted plots, and to see how and if they differ from unburned areas. If there are continued significant effects from restoration 25 years after it took place, it could provide support for similar projects in the future.</p>
+<h3 class="anchored">
+Field Data Collection
+</h3>
+<p>Over the summer I re-surveyed all fifty plots. I used a point-intercept sampling method very similar to past surveys to approximate plant species cover percentages within each plot. This was conducted by establishing three parallel transects spanning each 20x30m plot lengthwise. Each 30m transect line was constructed with nylon carpenter string. The first string was tied off at the plot start at approximately waist height, then strung across the plot to the plot end. This formed the central transect of the plot and bisected it lengthwise. On either side of this central transect, two parallel 30 meter lines were strung up exactly five meters away from the central transect, yielding three transect lines. Lines were labeled A-C from left to right.&nbsp;</p>
+<p>Each transect line had marked points at intervals of one meter, with exactly 31 points along each 30 meter line. Each point was assigned a number in ascending order from 1-31 starting on the “start” side of the plot. Thus each plot sampling contained exactly 93 points, labeled from A1 for the topmost left point to C31 for the bottommost right point. This sampling method is a slight alteration of those from past surveys, where a single central transect line was read with 100 sampling points at intervals of 30 cm.&nbsp;</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/ExamplePlot.jpg" class="img-fluid figure-img" width="442"></p>
+<figcaption>Three transect lines across a monitoring plot, July 2026</figcaption>
+</figure>
+</div>
+<p>Sampling commenced at point A1, proceeding sequentially along each transect line. At each designated one-meter interval, a two meter tentpole rod equipped with a carpenter’s level was positioned vertically, contacting both the substrate and the transect line. All understory plant species—including individuals of tree species under two meters in height—intersecting the vertical plane of the rod were recorded. Because multiple species often occur simultaneously at a single observation point, species cover estimates are not mutually exclusive.</p>
+<p>Approximate cover percentage for understory species is calculated as the number of points within the plot where the species was detected divided by the total number of points (93).</p>
+<p>Overstory cover data was recorded at the same time as understory plot data by extending the vertical plane of the rod above two meters such that any vegetation intercepting the vertical plane was recorded as overstory. Determining intersection was done by pointing a handheld laser vertically and recording any vegetation reflecting the beam. Three native species (<em>Acacia koa</em>, <em>Metrosideros polymorpha</em>, and <em>Sophora chrysophylla</em>) and one invasive species (<em>Myrica faya</em>) were recorded as overstory in plots. Similar to understory sampling, multiple species could be logged as overstory at a single point, though this occurred much less frequently than in the understory.</p>
+<h3 class="anchored">
+Data Analysis
+</h3>
+<p>In this document I will go over data analysis I have done so far in this project. This data is meant to be preliminary and to allow me to visually explore trends, and is not intended to be definitive. There are four main parts.</p>
+<ul>
+<li><p>Raw Data Structure and Function for Data: This covers my raw data formats and how I converted them into dataframes for analysis via a reusable function.</p></li>
+<li><p>Boxplot Distributions of Species and Vegetation Types: This explores differences between restoration treatment groups for key vegetation types and selected species to see if differences between treatment factors emerge.</p></li>
+<li><p>Interpreting correlations between vegetation types and selected species: This explores whether abundances of vegetation types in the study site may be correlated to better understand community relationships.</p></li>
+<li><p>Multivariate ordination of community types using Nonmetric Multidimensional Scaling (NMDS): This analysis uses non-parametric multivariate ordination to project plots within multivariate space, to explore whether discrete community types can be identified from the plots, and whether these types converge around treatment factors.</p></li>
+</ul>
+<h3 class="anchored">
+Data Analysis Part 1: Raw Data Structure and Function for Data
+</h3>
+<p>The raw data from my plot point-intercept cover readings are saved as single csv files. There is one for every understory point taken, and one for every overstory point taken. Below is an example table showing my raw understory data structure and definitions for key columns:</p>
+<ul>
+<li><p>Plot ID: Unique ID. “UB” for unburned control plots, “BBB” for burn plots not receiving augmentation, and “BBN” for burn plots receiving augmentation.</p></li>
+<li><p>Times Burned: Number of times area burned in recorded times. 1x burn for plots burnt only in 2000. 2x for plots burnt both in 2000 and 1977. 0x for control plots.</p></li>
+<li><p>Augmentation: Whether area received post-fire augmentation (true/false condition)</p></li>
+<li><p>Species Code: Unique taxon code for each recorded plant species/bare substrate type</p></li>
+<li><p>Veg Type: Taxon code classified according to vegetation type (Native woody, invasive woody, invasive grass, etc.). No repeats only logs the first occurrence of a species type at a point, so for example if both StyTam and DodVis (both native woody) were recorded at point, only one is logged. This makes classifying plots by veg cover type easier. Veg Type with repeats logs all vegetation recorded by type.</p></li>
+</ul>
+<div class="cell" data-tbl-cap="Table 1">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">#load in my data</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>UnderstoryData_Raw <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">here</span>(<span class="st">"Data"</span>,<span class="st">"RawData"</span>,<span class="st">"UnderstoryData_Raw.csv"</span>))</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>UnderstoryData_Raw_Sample_Table <span class="ot">&lt;-</span> UnderstoryData_Raw <span class="sc">|&gt;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="co">#only 20 rows as example</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">20</span>)<span class="sc">|&gt;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kbl</span>(<span class="at">caption=</span><span class="st">"Example Plot Data Structure"</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Plot ID"</span>, <span class="st">"Times Burned"</span>, <span class="st">"Augmentation"</span>,<span class="st">"Point ID"</span>,<span class="st">"Species Code"</span>,<span class="st">"Veg Type (No Repeats)"</span>,<span class="st">"Veg Type (Repeats"</span>),</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>      <span class="at">align =</span> <span class="st">"lcccccc"</span>)<span class="sc">|&gt;</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable_styling</span>(<span class="at">full_width=</span><span class="cn">FALSE</span>)<span class="sc">|&gt;</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">row_spec</span>(<span class="dv">0</span>,<span class="at">bold=</span><span class="cn">TRUE</span>)<span class="sc">|&gt;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable_classic</span>()</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>UnderstoryData_Raw_Sample_Table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="table lightable-classic caption-top table-sm table-striped small">
+<caption>Table 1</caption>
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th" style="text-align: left; font-weight: bold;">Plot ID</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Times Burned</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Augmentation</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Point ID</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Species Code</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Veg Type (No Repeats)</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Veg Type (Repeats</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">UB8</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">FALSE</td>
+<td style="text-align: center;">A1</td>
+<td style="text-align: center;">StyTam</td>
+<td style="text-align: center;">Native_Woody</td>
+<td style="text-align: center;">Native_Woody</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">UB8</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">FALSE</td>
+<td style="text-align: center;">A1</td>
+<td style="text-align: center;">DodVis</td>
+<td style="text-align: center;">NA</td>
+<td style="text-align: center;">Native_Woody</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">UB8</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">FALSE</td>
+<td style="text-align: center;">A1</td>
+<td style="text-align: center;">MyrFay</td>
+<td style="text-align: center;">Invasive_Woody</td>
+<td style="text-align: center;">Invasive_Woody</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">UB8</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">FALSE</td>
+<td style="text-align: center;">A2</td>
+<td style="text-align: center;">MyrFay</td>
+<td style="text-align: center;">Invasive_Woody</td>
+<td style="text-align: center;">Invasive_Woody</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">UB8</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">FALSE</td>
+<td style="text-align: center;">A3</td>
+<td style="text-align: center;">MyrFay</td>
+<td style="text-align: center;">Invasive_Woody</td>
+<td style="text-align: center;">Invasive_Woody</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">UB8</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">FALSE</td>
+<td style="text-align: center;">A4</td>
+<td style="text-align: center;">MyrFay</td>
+<td style="text-align: center;">Invasive_Woody</td>
+<td style="text-align: center;">Invasive_Woody</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">UB8</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">FALSE</td>
+<td style="text-align: center;">A4</td>
+<td style="text-align: center;">StyTam</td>
+<td style="text-align: center;">Native_Woody</td>
+<td style="text-align: center;">Native_Woody</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">UB8</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">FALSE</td>
+<td style="text-align: center;">A5</td>
+<td style="text-align: center;">SchCon</td>
+<td style="text-align: center;">Invasive_Grass</td>
+<td style="text-align: center;">Invasive_Grass</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">UB8</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">FALSE</td>
+<td style="text-align: center;">A6</td>
+<td style="text-align: center;">AndVir</td>
+<td style="text-align: center;">Invasive_Grass</td>
+<td style="text-align: center;">Invasive_Grass</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">UB8</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">FALSE</td>
+<td style="text-align: center;">A7</td>
+<td style="text-align: center;">CopErn</td>
+<td style="text-align: center;">Native_Woody</td>
+<td style="text-align: center;">Native_Woody</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">UB8</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">FALSE</td>
+<td style="text-align: center;">A7</td>
+<td style="text-align: center;">StyTam</td>
+<td style="text-align: center;">NA</td>
+<td style="text-align: center;">Native_Woody</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">UB8</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">FALSE</td>
+<td style="text-align: center;">A7</td>
+<td style="text-align: center;">MetPol</td>
+<td style="text-align: center;">NA</td>
+<td style="text-align: center;">Native_Woody</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">UB8</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">FALSE</td>
+<td style="text-align: center;">A8</td>
+<td style="text-align: center;">CopErn</td>
+<td style="text-align: center;">Native_Woody</td>
+<td style="text-align: center;">Native_Woody</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">UB8</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">FALSE</td>
+<td style="text-align: center;">A8</td>
+<td style="text-align: center;">DodVis</td>
+<td style="text-align: center;">NA</td>
+<td style="text-align: center;">Native_Woody</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">UB8</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">FALSE</td>
+<td style="text-align: center;">A8</td>
+<td style="text-align: center;">MyrFay</td>
+<td style="text-align: center;">Invasive_Woody</td>
+<td style="text-align: center;">Invasive_Woody</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">UB8</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">FALSE</td>
+<td style="text-align: center;">A9</td>
+<td style="text-align: center;">ElaPal</td>
+<td style="text-align: center;">Native_Herbaceous</td>
+<td style="text-align: center;">Native_Herbaceous</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">UB8</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">FALSE</td>
+<td style="text-align: center;">A9</td>
+<td style="text-align: center;">DodVis</td>
+<td style="text-align: center;">Native_Woody</td>
+<td style="text-align: center;">Native_Woody</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">UB8</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">FALSE</td>
+<td style="text-align: center;">A10</td>
+<td style="text-align: center;">Rock</td>
+<td style="text-align: center;">Bare_Substrate</td>
+<td style="text-align: center;">Bare_Substrate</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">UB8</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">FALSE</td>
+<td style="text-align: center;">A11</td>
+<td style="text-align: center;">AndVir</td>
+<td style="text-align: center;">Invasive_Grass</td>
+<td style="text-align: center;">Invasive_Grass</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">UB8</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">FALSE</td>
+<td style="text-align: center;">A11</td>
+<td style="text-align: center;">SchCon</td>
+<td style="text-align: center;">NA</td>
+<td style="text-align: center;">Invasive_Grass</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Overstory data follows a similar format.</p>
+<div class="cell" data-tbl-cap="Table 2">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">#read in raw overstory data</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>OverstoryData_Raw <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">here</span>(<span class="st">"Data"</span>,<span class="st">"RawData"</span>,<span class="st">"OverstoryData_Raw.csv"</span>))</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(OverstoryData_Raw)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">#kable table example</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>OverstoryData_Raw_Sample_Table <span class="ot">&lt;-</span> OverstoryData_Raw <span class="sc">|&gt;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="co">#only 20 rows as example</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">20</span>)<span class="sc">|&gt;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kbl</span>(<span class="at">caption=</span><span class="st">"Example Plot Data Structure"</span>,</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>      <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Plot ID"</span>, <span class="st">"Times Burned"</span>, <span class="st">"Augmentation"</span>,<span class="st">"Point ID"</span>,<span class="st">"Species Code"</span>,<span class="st">"Veg Type (No Repeats)"</span>,<span class="st">"Veg Type (Repeats"</span>),</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>      <span class="at">align =</span> <span class="st">"lcccccc"</span>)<span class="sc">|&gt;</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable_styling</span>(<span class="at">full_width=</span><span class="cn">FALSE</span>)<span class="sc">|&gt;</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">row_spec</span>(<span class="dv">0</span>,<span class="at">bold=</span><span class="cn">TRUE</span>)<span class="sc">|&gt;</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable_classic</span>()</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>OverstoryData_Raw_Sample_Table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Both can be recreated as tallies through a function I developed called Species Matrix. The function is able to generate raw tallies of species cover counts on a per-plot basis. These raw tallies of overstory and understory can then be converted to percentages by dividing by the total number of points per plot (93) and then multiplying by 100 to yield a percentage.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">#function instructions</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>Species_Matrix <span class="ot">&lt;-</span><span class="cf">function</span>(data,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>                          output,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>                          <span class="at">plot_col =</span> <span class="st">"Plot_ID"</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>                          <span class="at">taxon_col =</span> <span class="st">"Taxon_Code"</span>){</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="co">#columns as symbols</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  plot_col <span class="ot">&lt;-</span> <span class="fu">ensym</span>(plot_col)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  taxon_col <span class="ot">&lt;-</span> <span class="fu">ensym</span>(taxon_col)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="co">#summary generation</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  summary_matrix <span class="ot">&lt;-</span> data<span class="sc">|&gt;</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="co">#filter any missing records</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(<span class="sc">!!</span>taxon_col))<span class="sc">|&gt;</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="co">#group by plot and taxon code, then tally</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(<span class="sc">!!</span>plot_col,<span class="sc">!!</span>taxon_col)<span class="sc">|&gt;</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise</span>(<span class="at">tally =</span> <span class="fu">n</span>(),<span class="at">.groups =</span> <span class="st">"drop"</span>)<span class="sc">|&gt;</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="co">#convert tallies to percentages by dividing by total plot points * 100</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.numeric), <span class="sc">~</span> ((.x <span class="sc">/</span> <span class="dv">93</span>)<span class="sc">*</span><span class="dv">100</span>)),</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>           <span class="co">#create temp column to extract the number from Plot_ID for BBB/BBN plots</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>           <span class="at">plot_num =</span> <span class="fu">parse_number</span>(Plot_ID),</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>           <span class="co"># Assign Times_Burned and Augment factors based on plot string and plot number</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>           <span class="at">Times_Burned =</span> <span class="fu">case_when</span>(</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>             <span class="fu">str_starts</span>(<span class="sc">!!</span>plot_col, <span class="st">"UB"</span>) <span class="sc">~</span> <span class="dv">0</span>,</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>             plot_num <span class="sc">%in%</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span> <span class="sc">~</span> <span class="dv">1</span>,</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>             plot_num <span class="sc">%in%</span> <span class="dv">11</span><span class="sc">:</span><span class="dv">20</span> <span class="sc">~</span> <span class="dv">2</span>,</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>             <span class="cn">TRUE</span> <span class="sc">~</span> <span class="cn">NA_real_</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>           ),</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>           <span class="at">Augment =</span> <span class="fu">case_when</span>(</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>             <span class="fu">str_starts</span>(<span class="sc">!!</span>plot_col, <span class="st">"UB"</span>) <span class="sc">~</span> <span class="st">"Control"</span>,</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>             <span class="fu">str_starts</span>(<span class="sc">!!</span>plot_col, <span class="st">"BBB"</span>) <span class="sc">~</span> <span class="st">"No"</span>,</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>             <span class="fu">str_starts</span>(<span class="sc">!!</span>plot_col, <span class="st">"BBN"</span>) <span class="sc">~</span> <span class="st">"Yes"</span>,</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>             <span class="cn">TRUE</span> <span class="sc">~</span> <span class="cn">NA_character_</span></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>           )</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>    )<span class="sc">|&gt;</span></span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>    <span class="co">#delete temporary column</span></span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(<span class="sc">-</span>plot_num)<span class="sc">|&gt;</span></span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>    <span class="co">#pivot data wide</span></span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>    <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> <span class="sc">!!</span>taxon_col,</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>                <span class="at">values_from =</span> tally)</span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>  <span class="co">#export dataframe as csv</span></span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">write_csv</span>(summary_matrix, output)</span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>  <span class="fu">message</span>(<span class="st">"Species tally matrix successfully saved to: "</span>, output)</span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(summary_matrix)</span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a><span class="co">#running the function for understory</span></span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a>UnderstoryCover_Tally <span class="ot">&lt;-</span> <span class="fu">Species_Matrix</span>(<span class="at">data =</span> UnderstoryData_Raw, <span class="at">output =</span> <span class="fu">here</span>(<span class="st">"Data"</span>,<span class="st">"WideData"</span>,<span class="st">"Species_UnderstoryCover_Tally.csv"</span>))</span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a><span class="co">#running the function for overstory</span></span>
+<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a>OverstoryCover_Tally <span class="ot">&lt;-</span> <span class="fu">Species_Matrix</span>(<span class="at">data =</span> OverstoryData_Raw, <span class="at">output =</span> <span class="fu">here</span>(<span class="st">"Data"</span>,<span class="st">"WideData"</span>,<span class="st">"Species_OverstoryCover_Tally.csv"</span>))</span>
+<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a><span class="co">#use inner join to combine datasets, convert to percentages, and assign treatment factors</span></span>
+<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a>CombinedCover_Pct <span class="ot">&lt;-</span> <span class="fu">inner_join</span>(</span>
+<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a>  UnderstoryCover_Tally,</span>
+<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a>  OverstoryCover_Tally,</span>
+<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a>  <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"Plot_ID"</span>,<span class="st">"Times_Burned"</span>,<span class="st">"Augment"</span>)</span>
+<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1"></a><span class="co">#save csv of output</span></span>
+<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(CombinedCover_Pct,<span class="at">file =</span> <span class="fu">here</span>(<span class="st">"Data"</span>,<span class="st">"WideData"</span>,<span class="st">"Species_CombinedCover_Pct.csv"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The columns in my raw data for veg type can be fed into the Species Matrix function as well in order to collect plot tallies according to vegetation type rather than species.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">#running the function for understory by vegetation type</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>UnderstoryCover_Tally_byType <span class="ot">&lt;-</span> <span class="fu">Species_Matrix</span>(UnderstoryData_Raw,<span class="at">taxon_col =</span> <span class="st">"Veg_Type_No_Repeats"</span>,<span class="at">output =</span> <span class="fu">here</span>(<span class="st">"Data"</span>,<span class="st">"WideData"</span>,<span class="st">"UnderstoryCover_Tally_byType.csv"</span>))<span class="sc">|&gt;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="co">#merge two types of bare cover into one "no vegetation" category</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">No_Veg =</span> <span class="fu">rowSums</span>(<span class="fu">across</span>(<span class="fu">c</span>(Bare_Substrate, Leaf_Litter)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  ), <span class="at">na.rm =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co">#running the function for overstory by vegetation type</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>OverstoryCover_Tally_byType <span class="ot">&lt;-</span> <span class="fu">Species_Matrix</span>(OverstoryData_Raw,<span class="at">taxon_col =</span> <span class="st">"Veg_Type_No_Repeats"</span>,<span class="at">output =</span> <span class="fu">here</span>(<span class="st">"Data"</span>,<span class="st">"WideData"</span>,<span class="st">"OverstoryCover_Tally_byType.csv"</span>))</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co">#add a "total canopy" column to the overstory tally</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>OverstoryCover_Tally_byType <span class="ot">&lt;-</span> OverstoryCover_Tally_byType<span class="sc">|&gt;</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="co">#add additional column for "Total Canopy" (100 - no canopy)</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Total_Can =</span> (<span class="dv">100</span> <span class="sc">-</span> No_Canopy))</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="co">#use inner join to combine datasets, convert to percentages, and assign treatment factors</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>CombinedCover_Pct_byType <span class="ot">&lt;-</span> <span class="fu">inner_join</span>(</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  UnderstoryCover_Tally_byType,</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  OverstoryCover_Tally_byType,</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"Plot_ID"</span>,<span class="st">"Times_Burned"</span>,<span class="st">"Augment"</span>))</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="co">#save csv of output</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(CombinedCover_Pct_byType,<span class="at">file =</span> <span class="fu">here</span>(<span class="st">"Data"</span>,<span class="st">"WideData"</span>,<span class="st">"VegType_CombinedCover_Pct.csv"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>These percentage data will be compared later when I look at correlations between vegetation types (Part 3) and attempt a multivariate analysis (Part 4).</p>
+<h3 class="anchored">
+Data Analysis Part 2: Boxplot Distributions of Species and Vegetation Types
+</h3>
+<p>For my first analysis, I want to compare distributions of select species and vegetation types across plot treatments visually to understand data trends. The three main vegetation groups I observed in the plots were:</p>
+<ul>
+<li><p>Native woody understory shrubs (primarily <em>Styphelia tameiameiae,</em> <em>Dodonaea viscosa</em>, and juvenile <em>M. polymorpha</em>/ <em>A. koa</em>)</p></li>
+<li><p>Invasive grasses</p></li>
+<li><p>Scattered canopy stands of <em>A. koa</em>, <em>M. polymorpha</em>, and invasive <em>M. faya</em>.</p></li>
+</ul>
+<p>My first step is to see whether boxplot visualizations of these three vegetation type distributions across my treatment factors can show any differences.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">#convert cover type data to long format for graphing</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>CombinedCover_Pct_byType_Long <span class="ot">&lt;-</span> CombinedCover_Pct_byType<span class="sc">|&gt;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">cols =</span> Bare_Substrate<span class="sc">:</span>Total_Can,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_to =</span> <span class="st">"Veg_Type"</span>,</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_to =</span> <span class="st">"Percentages"</span>)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co">#ensure treatments are factors</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>CombinedCover_Pct_byType_Long<span class="sc">$</span>Augment <span class="ot">&lt;-</span> <span class="fu">as.factor</span>(CombinedCover_Pct_byType_Long<span class="sc">$</span>Augment)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>CombinedCover_Pct_byType_Long<span class="sc">$</span>Times_Burned <span class="ot">&lt;-</span> <span class="fu">as.factor</span>(CombinedCover_Pct_byType_Long<span class="sc">$</span>Times_Burned)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="co">#save long data format</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(CombinedCover_Pct_byType_Long,<span class="at">file =</span> <span class="fu">here</span>(<span class="st">"Data"</span>,<span class="st">"LongData"</span>,<span class="st">"CombinedCover_Pct_byType_Long.csv"</span>))</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="co">#ggplot boxplot showing differences in native woody understory cover by treatment</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>CombinedCover_Pct_byType_Long <span class="sc">|&gt;</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(Veg_Type <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Invasive_Grass"</span>, <span class="st">"Native_Woody"</span>, <span class="st">"Total_Can"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> Augment,</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>             <span class="at">y =</span> Percentages,</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>             <span class="at">fill =</span> Augment)) <span class="sc">+</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">alpha =</span> <span class="fl">0.7</span>, <span class="at">outlier.shape =</span> <span class="dv">16</span>) <span class="sc">+</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> Veg_Type,</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>             <span class="at">labeller =</span> <span class="fu">as_labeller</span>(<span class="fu">c</span>(</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>               <span class="st">"Invasive_Grass"</span> <span class="ot">=</span> <span class="st">"Invasive Grass"</span>,</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>               <span class="st">"Native_Woody"</span>   <span class="ot">=</span> <span class="st">"Native Woody Understory"</span>,</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>               <span class="st">"Total_Can"</span>      <span class="ot">=</span> <span class="st">"Total Canopy"</span></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>             ))) <span class="sc">+</span></span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Control"</span> <span class="ot">=</span> <span class="st">"steelblue"</span>,</span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>    <span class="st">"No"</span> <span class="ot">=</span> <span class="st">"darkorange"</span>,</span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Yes"</span> <span class="ot">=</span> <span class="st">"seagreen"</span></span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>  )<span class="sc">+</span></span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>()<span class="sc">+</span></span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Vegetation Cover Distributions by Restoration Treatment"</span>,</span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Replanted?"</span>,</span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Percentage (%)"</span></span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>  )<span class="sc">+</span></span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()<span class="sc">+</span></span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
+<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a>  <span class="at">legend.position =</span> <span class="st">"none"</span>,</span>
+<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a>  <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">16</span>),</span>
+<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a>  <span class="at">axis.title.x =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">12</span>),</span>
+<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a>  <span class="at">axis.title.y =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">12</span>),</span>
+<span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a>  <span class="at">strip.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">14</span>)</span>
+<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="FinalProject_Quarto_files/figure-html/Understory%20box%20plots%20by%20cover%20type-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">#save output of boxplots</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="at">filename =</span> <span class="fu">here</span>(<span class="st">"Outputs"</span>,<span class="st">"Vegetation_Cover_Dist_by_Restoration_Treatment.jpg"</span>),<span class="at">width =</span> <span class="dv">10</span>, <span class="at">height =</span> <span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Interestingly, invasive grass levels appear highest in control plots, which is not what I was expecting. I will have to explore this further in my thesis research.</p>
+<p>Native woody understory has the tightest distribution and is highest on average in control plots. This is unsurprising since fire disturbance has not directly affected these areas. Planted plots however show much higher levels of native understory than unplanted plots, and sometimes even more than control plots. It seems that or more species may be driving this, and it will be interesting to next unpack which those are.</p>
+<p>Total canopy cover is low throughout the site, including in the control plots. The area is not naturally a closed-canopy ecosystem and canopy representation varies considerably across plots. However, it is highest on average in control plots, highly variable in planted plots, and almost nonexistent in unplanted plots. Like with the understory, I want to evaluate differences by canopy species to see where they are distributed.</p>
+<p>To visualize distributions of selected understory and canopy species, the same workflow can be altered slightly to create boxplots for selected species to observe how their distributions vary across treatment types. I’m using the dataframe I created listing all understory and overstory species, and filtering the select species I want to visualize.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">#convert cover type data to long format for graphing</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>CombinedCover_Pct_Long <span class="ot">&lt;-</span> CombinedCover_Pct<span class="sc">|&gt;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">cols =</span> AndGlo<span class="sc">:</span>SopChrCan,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_to =</span> <span class="st">"Veg_Type"</span>,</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_to =</span> <span class="st">"Percentages"</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="co">#save long data format</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(CombinedCover_Pct_Long,<span class="at">file =</span> <span class="fu">here</span>(<span class="st">"Data"</span>,<span class="st">"LongData"</span>,<span class="st">"CombinedCover_Pct_Long.csv"</span>))</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="co">#ensure treatments are factors</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>CombinedCover_Pct_byType_Long<span class="sc">$</span>Augment <span class="ot">&lt;-</span> <span class="fu">as.factor</span>(CombinedCover_Pct_byType_Long<span class="sc">$</span>Augment)</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>CombinedCover_Pct_byType_Long<span class="sc">$</span>Times_Burned <span class="ot">&lt;-</span> <span class="fu">as.factor</span>(CombinedCover_Pct_byType_Long<span class="sc">$</span>Times_Burned)</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="co">#ggplot boxplot showing distributions of understory native species by treatment</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>CombinedCover_Pct_Long <span class="sc">|&gt;</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>  <span class="co">#filter native understory species of interest</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(Veg_Type <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"MetPol"</span>, <span class="st">"AcaKoa"</span>, <span class="st">"StyTam"</span>,<span class="st">"DodVis"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> Augment,</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>             <span class="at">y =</span> Percentages,</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>             <span class="at">fill =</span> Augment)) <span class="sc">+</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">alpha =</span> <span class="fl">0.7</span>, <span class="at">outlier.shape =</span> <span class="dv">16</span>) <span class="sc">+</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> Veg_Type,</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>             <span class="at">labeller =</span> <span class="fu">as_labeller</span>(<span class="fu">c</span>(</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>               <span class="st">"MetPol"</span> <span class="ot">=</span> <span class="st">"*M. polymorpha*"</span>,</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>               <span class="st">"AcaKoa"</span>  <span class="ot">=</span> <span class="st">"*A. koa*"</span>,</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>               <span class="st">"StyTam"</span>  <span class="ot">=</span> <span class="st">"*S. tameiameiae*"</span>,</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>               <span class="st">"DodVis"</span> <span class="ot">=</span> <span class="st">"*D. viscosa*"</span></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>             ))) <span class="sc">+</span></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(</span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Control"</span> <span class="ot">=</span> <span class="st">"steelblue"</span>,</span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>    <span class="st">"No"</span> <span class="ot">=</span> <span class="st">"darkorange"</span>,</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Yes"</span> <span class="ot">=</span> <span class="st">"seagreen"</span></span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>  )<span class="sc">+</span></span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>()<span class="sc">+</span></span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Select Understory Native Species by Restoration Treatment"</span>,</span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Replanted?"</span>,</span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Percentage (%)"</span></span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a>  )<span class="sc">+</span></span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()<span class="sc">+</span></span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a>    <span class="at">legend.position =</span> <span class="st">"none"</span>,</span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">16</span>),</span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a>    <span class="at">axis.title.x =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">12</span>),</span>
+<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a>    <span class="at">axis.title.y =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">12</span>),</span>
+<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a>    <span class="at">strip.text =</span> <span class="fu">element_markdown</span>(<span class="at">size =</span> <span class="dv">14</span>)</span>
+<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="FinalProject_Quarto_files/figure-html/Understory%20box%20plots%20for%20selected%20species-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">#save output of boxplots</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="at">filename =</span> <span class="fu">here</span>(<span class="st">"Outputs"</span>,<span class="st">"Vegetation_Cover_Dist_Native_Understory_Restoration_Treatment.jpg"</span>),<span class="at">width =</span> <span class="dv">10</span>, <span class="at">height =</span> <span class="dv">6</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co">#ggplot boxplot showing distributions of canopy species by treatment</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>CombinedCover_Pct_Long <span class="sc">|&gt;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="co">#filter main canopy species</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(Veg_Type <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"MetPolCan"</span>, <span class="st">"AcaKoaCan"</span>, <span class="st">"MyrFayCan"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> Augment,</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>             <span class="at">y =</span> Percentages,</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>             <span class="at">fill =</span> Augment)) <span class="sc">+</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">alpha =</span> <span class="fl">0.7</span>, <span class="at">outlier.shape =</span> <span class="dv">16</span>) <span class="sc">+</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> Veg_Type,</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>             <span class="at">labeller =</span> <span class="fu">as_labeller</span>(<span class="fu">c</span>(</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>               <span class="st">"MetPolCan"</span> <span class="ot">=</span> <span class="st">"*M. polymorpha* Canopy"</span>,</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>               <span class="st">"AcaKoaCan"</span>  <span class="ot">=</span> <span class="st">"*A. koa* Canopy"</span>,</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>               <span class="st">"MyrFayCan"</span>  <span class="ot">=</span> <span class="st">"*M. faya* Canopy"</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>             ))) <span class="sc">+</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Control"</span> <span class="ot">=</span> <span class="st">"steelblue"</span>,</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"No"</span> <span class="ot">=</span> <span class="st">"darkorange"</span>,</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Yes"</span> <span class="ot">=</span> <span class="st">"seagreen"</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>  )<span class="sc">+</span></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>()<span class="sc">+</span></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Species Canopy Cover by Restoration Treatment"</span>,</span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Replanted?"</span>,</span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Percentage (%)"</span></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>  )<span class="sc">+</span></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()<span class="sc">+</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">legend.position =</span> <span class="st">"none"</span>,</span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">16</span>),</span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">axis.title.x =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">12</span>),</span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">axis.title.y =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">12</span>),</span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>    <span class="at">strip.text =</span> <span class="fu">element_markdown</span>(<span class="at">size =</span> <span class="dv">14</span>)</span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="FinalProject_Quarto_files/figure-html/Understory%20box%20plots%20for%20selected%20species-2.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="at">filename =</span> <span class="fu">here</span>(<span class="st">"Outputs"</span>,<span class="st">"Canopy_Species_by_Restoration_Treatment.jpg"</span>),<span class="at">width =</span> <span class="dv">10</span>, <span class="at">height =</span> <span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The boxplot results are interesting. Here are some quick observations:</p>
+<ul>
+<li><p>Understory <em>A. koa</em> and <em>D. viscosa</em> had higher cover percentages in planted plots, exceeding levels found even in the unburned reference woodland. <em>D. viscosa</em> seems much more likely to appear in planted plots than any other treatment, while understory <em>A. koa</em> has low average cover in general but substantial understory <em>A. koa</em> only occurs in planted plots. Both species were heavily re-seeded and re-planted across the burn scar and their increased representation in planted plots is very interesting. The 2010 study also documented increased <em>A. koa</em> representation in planted plots, a trend that may be continuing.</p></li>
+<li><p>By contrast, both <em>M. polymorpha</em> and <em>S. tameiameiae</em> have greater cover in unburned control plots. <em>M. polymorpha</em> seems equally distributed across the burn plots. <em>S. tameiameiae</em> has higher average cover in the planted plots versus the unplanted plots, but both are a clear reduction from the control plots. Both species are very slow growing, with low germination rates. Though they are keystone species in the area, they were considered to be poorly adapted to fire and were not part of the targeted restoration effort. Their representation in the burn scar is a result of natural recovery.</p></li>
+<li><p><em>A. koa</em> canopy is higher on average in planted plots, even more than is observed in the control plots. There is a subset of planted plots with high <em>A. koa</em> canopy cover that pulls the total distribution higher. Canopy cover is uniformly low in unplanted plots, perhaps further evidence of its association with restoration at the site.</p></li>
+<li><p><em>M. polymorpha</em> canopy is only substantial in control plots, reflecting what I observed on the ground. Because it is such a slow-growing species, it takes decades to develop the crown spread to cast significant shade. Canopy cover is almost non-existent in the burn scar, since all the trees were top-killed in 2000 (Loh 2007).</p></li>
+<li><p>While <em>M. faya</em> distributions vary across treatments, I believe they are heavily influenced by the effect of semi-regular <em>M. faya</em> removal, which had recently taken place in some plots prior to data collection. Clearly felled M. faya trees were marked as dead felled <em>M. faya</em> rather than intact canopy. I am not ready to interpret the role of <em>M. faya</em> canopy until factoring in felling as a covariate.</p></li>
+</ul>
+<h3 class="anchored">
+Data Analysis Part 3: Interpreting correlations between vegetation types and selected species
+</h3>
+<p>As I mentioned above, three distinct vegetation types seemed to predominate across the site. I wanted to understand whether any pairwise correlative relationships could be identified between them. These correlations form the first part of my thesis hypotheses and are as follows:</p>
+<ul>
+<li><p><strong>Ha:</strong> Canopy cover will be negatively correlated with invasive grass cover and positively correlated with native understory shrub cover, while native understory shrub cover and invasive grass cover will be negatively correlated.</p>
+<p><strong>H0:</strong> Canopy cover, native understory shrub cover, and invasive grass cover will show no statistically significant correlations with one another.</p></li>
+</ul>
+<p>To investigate this question, I constructed correlation tests between each combination of the three main vegetation types. I chose a non-parametric Spearman rank-order test because my data is highly skewed, especially with canopy being minimal or absent in so many plots. Additionally, because my data are percentages, they are artificially constrained in a way that continuous data is not. For these reasons I believe a non-parametric statistical test is the appropriate choice, despite being less statistically powerful.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">#replace all NA values with 0</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>CombinedCover_Pct_byType <span class="ot">&lt;-</span> CombinedCover_Pct_byType<span class="sc">|&gt;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.numeric), <span class="sc">~</span> <span class="fu">replace_na</span>(.x, <span class="dv">0</span>)))</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="co">#Non-parametric Spearman correlation tests</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="co">#Canopy vs. Invasive grass</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  CombinedCover_Pct_byType<span class="sc">$</span>Total_Can, </span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  CombinedCover_Pct_byType<span class="sc">$</span>Invasive_Grass, </span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">"spearman"</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Spearman's rank correlation rho
+
+data:  CombinedCover_Pct_byType$Total_Can and CombinedCover_Pct_byType$Invasive_Grass
+S = 23730, p-value = 0.334
+alternative hypothesis: true rho is not equal to 0
+sample estimates:
+       rho 
+-0.1394914 </code></pre>
+</div>
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Canopy vs. Native woody understory</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  CombinedCover_Pct_byType<span class="sc">$</span>Total_Can, </span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  CombinedCover_Pct_byType<span class="sc">$</span>Native_Woody, </span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">"spearman"</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Spearman's rank correlation rho
+
+data:  CombinedCover_Pct_byType$Total_Can and CombinedCover_Pct_byType$Native_Woody
+S = 13279, p-value = 0.009713
+alternative hypothesis: true rho is not equal to 0
+sample estimates:
+      rho 
+0.3623429 </code></pre>
+</div>
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Native Woody Understory vs. Invasive Grass</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  CombinedCover_Pct_byType<span class="sc">$</span>Native_Woody, </span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  CombinedCover_Pct_byType<span class="sc">$</span>Invasive_Grass, </span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">"spearman"</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Spearman's rank correlation rho
+
+data:  CombinedCover_Pct_byType$Native_Woody and CombinedCover_Pct_byType$Invasive_Grass
+S = 19915, p-value = 0.7631
+alternative hypothesis: true rho is not equal to 0
+sample estimates:
+       rho 
+0.04371453 </code></pre>
+</div>
+</div>
+<p>Across all plots, neither total canopy cover or native woody understory cover correlate significantly with invasive grass cover. This corresponds to my earlier boxplot showing that invasive grass levels were surprisingly highest in control plots. The data seems to suggest that invasive grass can and does establish regardless of canopy cover or the presence of native shrubs. This supports my field observations, as I often noticed invasive grass growing directly up and through native shrubs.</p>
+<p>The Spearman test did show, encouragingly, that canopy cover has significant and moderate positive correlation with native understory shrub cover. Whether canopy directly drives the increased development of understory shrubs or whether the correlation is due to other factors, such as co-planting of <em>A. koa</em> and <em>D. viscosa</em> during restoration, for example, is unknown.</p>
+<p>I want to visualize my significant correlation in a scatter plot with a non-linear smoothing line to understand it better. Because my data is non-parametric, I want my smoother to be flexible and not over-fit a linear trend that is not supported by the data.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(CombinedCover_Pct_byType, <span class="fu">aes</span>(<span class="at">x =</span> Total_Can, <span class="at">y =</span> Native_Woody)) <span class="sc">+</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> Augment), <span class="at">size =</span> <span class="dv">3</span>, <span class="at">alpha =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"loess"</span>, <span class="at">span =</span> <span class="dv">1</span>, <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">se =</span> <span class="cn">TRUE</span>, <span class="at">alpha =</span> <span class="fl">0.15</span>) <span class="sc">+</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Correlation of Canopy and Native Woody Understory Cover"</span>,</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"ρ = 0.36, p = 0.0097, n = 50"</span>,</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Total Canopy Cover (%)"</span>,</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Native Woody Shrub (%)"</span>,</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"Augmentation Status"</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Control"</span> <span class="ot">=</span> <span class="st">"steelblue"</span>,</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"No"</span> <span class="ot">=</span> <span class="st">"darkorange"</span>,</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Yes"</span> <span class="ot">=</span> <span class="st">"seagreen"</span></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>  ))<span class="sc">+</span></span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">16</span>),</span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a>        <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">14</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="FinalProject_Quarto_files/figure-html/Plot%20of%20Native%20Canopy%20v.%20Native%20Understory%20Correlation-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="at">filename =</span> <span class="fu">here</span>(<span class="st">"Outputs"</span>,<span class="st">"Canopy_Native_Understory_Corr_Plot.jpg"</span>),</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>                       <span class="at">width =</span> <span class="dv">10</span>,</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>                       <span class="at">height =</span> <span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The plotted correlation shows strong clustering of non-canopy plots at or near zero. Understory shrub cover remains variable at low canopy levels, suggesting that understory shrubs can establish even without canopy present. As canopy cover increases, though, native understory woody shrub cover also increases. The smoothing fit widens as the canopy cover increases, reflecting the smaller number of sampling plots to draw data from and increasing the predictive uncertainty.</p>
+<p>As with my boxplot analysis, I would like to further investigate the relationship between canopy cover and understory woody shrub cover by testing whether one or several of the canopy species is driving this observed trend.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co">#first I will stitch the two percentage datasets using inner join</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>CombinedCover_allVariables_Pct <span class="ot">&lt;-</span> <span class="fu">inner_join</span>(</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  CombinedCover_Pct,</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  CombinedCover_Pct_byType,</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"Plot_ID"</span>,<span class="st">"Times_Burned"</span>,<span class="st">"Augment"</span>)</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>)<span class="sc">|&gt;</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>  <span class="co">#replace all NA values with 0</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.numeric), <span class="sc">~</span> <span class="fu">replace_na</span>(.x, <span class="dv">0</span>)))</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="co">#Non-parametric Spearman correlation tests</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a><span class="co">#M. polymorpha canopy vs. Native woody understory</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(</span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>  CombinedCover_allVariables_Pct<span class="sc">$</span>MetPolCan, </span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>  CombinedCover_allVariables_Pct<span class="sc">$</span>Native_Woody, </span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">"spearman"</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Spearman's rank correlation rho
+
+data:  CombinedCover_allVariables_Pct$MetPolCan and CombinedCover_allVariables_Pct$Native_Woody
+S = 17750, p-value = 0.3062
+alternative hypothesis: true rho is not equal to 0
+sample estimates:
+      rho 
+0.1476526 </code></pre>
+</div>
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co">#A. koa canopy vs. Native woody understory</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  CombinedCover_allVariables_Pct<span class="sc">$</span>AcaKoaCan, </span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  CombinedCover_allVariables_Pct<span class="sc">$</span>Native_Woody, </span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">"spearman"</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Spearman's rank correlation rho
+
+data:  CombinedCover_allVariables_Pct$AcaKoaCan and CombinedCover_allVariables_Pct$Native_Woody
+S = 12791, p-value = 0.005657
+alternative hypothesis: true rho is not equal to 0
+sample estimates:
+      rho 
+0.3857983 </code></pre>
+</div>
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co">#M. faya canopy vs. Native woody understory</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  CombinedCover_allVariables_Pct<span class="sc">$</span>MyrFayCan, </span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  CombinedCover_allVariables_Pct<span class="sc">$</span>Native_Woody, </span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">"spearman"</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Spearman's rank correlation rho
+
+data:  CombinedCover_allVariables_Pct$MyrFayCan and CombinedCover_allVariables_Pct$Native_Woody
+S = 20087, p-value = 0.8069
+alternative hypothesis: true rho is not equal to 0
+sample estimates:
+       rho 
+0.03545772 </code></pre>
+</div>
+</div>
+<p>The results of these tests suggest that <em>A. koa</em> is primarily responsible for driving this increase in understory native woody cover, as the other correlations were not significant. The test also suggests a moderate degree of positive correlation (ρ = 0.39). This is potentially exciting, as <em>A. koa</em>, especially as canopy, was shown to appear more often in planted plots both in the 2010 survey and in preliminary inspections of my collected data. <em>A. koa</em> is a legume that fixes soil nitrogen, and grows much more rapidly than <em>M. polymorpha</em>, the other dominant native canopy tree. Lastly, it germinates easily and recruits heavily in the understory. These are aspects of its ecology that are worth investigating further</p>
+<p>Like before, I want to visualize this significant correlation as a scatter plot:</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(CombinedCover_allVariables_Pct, <span class="fu">aes</span>(<span class="at">x =</span> AcaKoaCan, <span class="at">y =</span> Native_Woody)) <span class="sc">+</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> Augment), <span class="at">size =</span> <span class="dv">3</span>, <span class="at">alpha =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"loess"</span>, <span class="at">span =</span> <span class="dv">1</span>, <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">se =</span> <span class="cn">TRUE</span>, <span class="at">alpha =</span> <span class="fl">0.15</span>) <span class="sc">+</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Correlation of *A. koa * Canopy and Native Woody Understory Cover"</span>,</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"ρ = 0.39, p = 0.0057, n = 50"</span>,</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Total Canopy Cover (%)"</span>,</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Native Woody Shrub (%)"</span>,</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>       <span class="at">color =</span> <span class="st">"Augmentation Status"</span></span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Control"</span> <span class="ot">=</span> <span class="st">"steelblue"</span>,</span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"No"</span> <span class="ot">=</span> <span class="st">"darkorange"</span>,</span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Yes"</span> <span class="ot">=</span> <span class="st">"seagreen"</span></span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>  ))<span class="sc">+</span></span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_markdown</span>(<span class="at">size =</span> <span class="dv">16</span>),</span>
+<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a>        <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">14</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="FinalProject_Quarto_files/figure-html/Plot%20of%20A.%20koa%20Canopy%20v.%20Native%20Understory%20Correlation-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="at">filename =</span> <span class="fu">here</span>(<span class="st">"Outputs"</span>,<span class="st">"AcaKoaCanopy_Native_Understory_Corr_Plot.jpg"</span>),</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>       <span class="at">width =</span> <span class="dv">10</span>,</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>       <span class="at">height =</span> <span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>While I do see a trend in the plot, I am cautious about over-interpretation of this particular correlation since so many plots contain little to no <em>A. koa</em> canopy. It seems difficult to draw strong conclusions from this number of points, and the wide range of the smoothing curve suggests uncertainty in the data. Still, this is something I want to investigate further in my research. Any additional evidence suggesting that <em>A. koa</em> restoration directly or indirectly improves native understory cover could help support its inclusion as a primary future restoration species. I do also want to test further whether my data is sufficiently powerful to draw such conclusions from.</p>
+<h3 class="anchored">
+Data Analysis Part 4: Vegetation Community Analysis with Nonmetric Multidimensional Scaling (NMDS)
+</h3>
+<p>Multivariate analysis is a powerful statistical approach in community ecology to understand how multiple species co-vary across treatment types. The goal of this type of analysis is to identify meaningful similarities/differences between pairs or groups of species across plots in order to understand how observed vegetation communities resemble or differ one another. This approach allows for integration of many different species variables into a single analysis. Discrete clustering of plots, especially when it coincides with defined treatment factors, provides evidence of potentially significant treatments.</p>
+<p>Because my data is non-parametric, I am running a Nonmetric Multidimensional Scaling (NMDS) ordination using the metaMDS() function from the vegan package. While a Principal Component Analysis (PCA) is most common ordination type in multivariate community ecology analyses, it is less able to accurately interpret non-parametric datasets, especially those like mine with highly skewed data and lots of zero values. Typically this analysis includes a statistical model such as a PERMANOVA, but I am just showing the workflow to create a visual plot with the ordination data as a preliminary exploration.</p>
+<p>Because it’s impossible to mentally conceptualize how data covaries across dozens of dimensions, the visual plot compresses the total axes to a much smaller number (ideally 2, somtimes 3) so ordination can be interpreted. This compression inevitably leads to distortion of the ordination, at times distorting relationships too much for the output to be interpretable. To avoid excessive distortion, the metaMDS function includes a stress test diagnostic. Ideal stress values are generally below 0.2. If stress values are too high, it often necessitates adding another dimension to the projection. In my analysis, I had to settle on 3 dimensions to keep my stress value below this threshold.</p>
+<p>For this analysis, I wanted to also include burn number (0 v. 1x v. 2x burn) as a treatment alongside restoration. I suspect that community differences may be driven by this treatment as well, and I want to see how plots separate in multivariate space when both treatments are evaluated. I assigned burn number as a categorical variable, which the vegan package groups as per-factor averages, so they would be interpretable on my plot as centroids alongside 95% confidence ellipses for restoration treatments. I also chose to show vectors for all species whose plot abundance increases significantly along an axis/axes within the multivariate space (p &lt; 0.05) and with an effect size explaining at least 20% of the variance of that species across plots. The direction and length of these species vectors shows how strongly they are associated with movement towards distinct regions of multivariate space and whether they move towards treatment factors.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co">#clean dataset for nmds</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>CombinedCover_Pct <span class="ot">&lt;-</span> CombinedCover_Pct<span class="sc">|&gt;</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="co">#remove column for no canopy to avoid drowning out results</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span><span class="fu">any_of</span>(<span class="st">"NoCan"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  <span class="co">#ensure treatments are factors</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Augment =</span> <span class="fu">as.factor</span>(Augment),</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">Times_Burned =</span> <span class="fu">as.factor</span>(Times_Burned),</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>    <span class="co">#replace all NA values with 0, necessary for NMDS</span></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">across</span>(<span class="fu">where</span>(is.numeric), <span class="sc">~</span> <span class="fu">replace_na</span>(.x, <span class="dv">0</span>)))</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a><span class="co">#define species columns and save as dataframe</span></span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>veg_columns <span class="ot">&lt;-</span> CombinedCover_Pct<span class="sc">|&gt;</span></span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="dv">4</span><span class="sc">:</span><span class="fu">ncol</span>(CombinedCover_Pct))<span class="sc">|&gt;</span></span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>  <span class="co">#filter out all species appearing in less than three plots (for easier interpretation)</span></span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="fu">where</span>(<span class="sc">~</span> <span class="fu">sum</span>(.x <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">&gt;=</span> <span class="dv">3</span>))</span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-17"><a href="#cb27-17" aria-hidden="true" tabindex="-1"></a><span class="co">#Running NMDS using metaMDS function from vegan package#</span></span>
+<span id="cb27-18"><a href="#cb27-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-19"><a href="#cb27-19" aria-hidden="true" tabindex="-1"></a><span class="co">#set random starting point</span></span>
+<span id="cb27-20"><a href="#cb27-20" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1738</span>) <span class="co">#ayy...I'm like hey what's up hello</span></span>
+<span id="cb27-21"><a href="#cb27-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-22"><a href="#cb27-22" aria-hidden="true" tabindex="-1"></a><span class="co">#NMDS ordination using Bray-Curtis Dissimilarity method, 3 dimensions</span></span>
+<span id="cb27-23"><a href="#cb27-23" aria-hidden="true" tabindex="-1"></a>nmds <span class="ot">&lt;-</span> <span class="fu">metaMDS</span>(veg_columns, <span class="at">distance =</span> <span class="st">"bray"</span>, <span class="at">k =</span> <span class="dv">3</span>, <span class="at">trymax =</span> <span class="dv">100</span>, <span class="at">trace =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb27-24"><a href="#cb27-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-25"><a href="#cb27-25" aria-hidden="true" tabindex="-1"></a><span class="co">#check stress test fit, looks good</span></span>
+<span id="cb27-26"><a href="#cb27-26" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(nmds<span class="sc">$</span>stress)</span>
+<span id="cb27-27"><a href="#cb27-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-28"><a href="#cb27-28" aria-hidden="true" tabindex="-1"></a><span class="co"># Fit species vectors and burn centroids across all 3 dimensions</span></span>
+<span id="cb27-29"><a href="#cb27-29" aria-hidden="true" tabindex="-1"></a>species_vectors  <span class="ot">&lt;-</span> <span class="fu">envfit</span>(nmds, veg_columns, <span class="at">permutations =</span> <span class="dv">999</span>, <span class="at">choices =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>)</span>
+<span id="cb27-30"><a href="#cb27-30" aria-hidden="true" tabindex="-1"></a>burn_number_factors <span class="ot">&lt;-</span> <span class="fu">envfit</span>(nmds, (CombinedCover_Pct<span class="sc">|&gt;</span></span>
+<span id="cb27-31"><a href="#cb27-31" aria-hidden="true" tabindex="-1"></a>                              <span class="co">#identify treatment column for burn number</span></span>
+<span id="cb27-32"><a href="#cb27-32" aria-hidden="true" tabindex="-1"></a>                              <span class="fu">select</span>(Times_Burned)),</span>
+<span id="cb27-33"><a href="#cb27-33" aria-hidden="true" tabindex="-1"></a>                              <span class="at">permutations =</span> <span class="dv">999</span>, <span class="at">choices =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>)</span>
+<span id="cb27-34"><a href="#cb27-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-35"><a href="#cb27-35" aria-hidden="true" tabindex="-1"></a><span class="co"># Extract and filter vectors for significant species</span></span>
+<span id="cb27-36"><a href="#cb27-36" aria-hidden="true" tabindex="-1"></a>sig_species_vectors <span class="ot">&lt;-</span> <span class="fu">scores</span>(species_vectors,<span class="at">display =</span> <span class="st">"vectors"</span>)<span class="sc">|&gt;</span></span>
+<span id="cb27-37"><a href="#cb27-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>(<span class="at">rownames =</span> <span class="st">"Label"</span>)<span class="sc">|&gt;</span></span>
+<span id="cb27-38"><a href="#cb27-38" aria-hidden="true" tabindex="-1"></a>  <span class="co">#extract r2 and p-values from nmds object and add as columns</span></span>
+<span id="cb27-39"><a href="#cb27-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb27-40"><a href="#cb27-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">pval  =</span> species_vectors<span class="sc">$</span>vectors<span class="sc">$</span>pvals,</span>
+<span id="cb27-41"><a href="#cb27-41" aria-hidden="true" tabindex="-1"></a>    <span class="at">r2 =</span> species_vectors<span class="sc">$</span>vectors<span class="sc">$</span>r)<span class="sc">|&gt;</span></span>
+<span id="cb27-42"><a href="#cb27-42" aria-hidden="true" tabindex="-1"></a>  <span class="co">#show only significant species that account for at least 20% variance</span></span>
+<span id="cb27-43"><a href="#cb27-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(pval <span class="sc">&lt;</span> <span class="fl">0.05</span>, r2 <span class="sc">&gt;=</span> <span class="fl">0.2</span>)</span>
+<span id="cb27-44"><a href="#cb27-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-45"><a href="#cb27-45" aria-hidden="true" tabindex="-1"></a><span class="co"># Extract burn centroids for plotting</span></span>
+<span id="cb27-46"><a href="#cb27-46" aria-hidden="true" tabindex="-1"></a>burn_centroids <span class="ot">&lt;-</span> <span class="fu">scores</span>(burn_number_factors, <span class="at">display =</span> <span class="st">"factors"</span>)<span class="sc">|&gt;</span></span>
+<span id="cb27-47"><a href="#cb27-47" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as_tibble</span>(<span class="at">rownames =</span> <span class="st">"Label"</span>)<span class="sc">|&gt;</span></span>
+<span id="cb27-48"><a href="#cb27-48" aria-hidden="true" tabindex="-1"></a>  <span class="co">#make label names nicer</span></span>
+<span id="cb27-49"><a href="#cb27-49" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">Label =</span> <span class="fu">fct_recode</span>(</span>
+<span id="cb27-50"><a href="#cb27-50" aria-hidden="true" tabindex="-1"></a>      Label,</span>
+<span id="cb27-51"><a href="#cb27-51" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Unburned"</span> <span class="ot">=</span> <span class="st">"Times_Burned0"</span>,</span>
+<span id="cb27-52"><a href="#cb27-52" aria-hidden="true" tabindex="-1"></a>      <span class="st">"1 Burn"</span>   <span class="ot">=</span> <span class="st">"Times_Burned1"</span>,</span>
+<span id="cb27-53"><a href="#cb27-53" aria-hidden="true" tabindex="-1"></a>      <span class="st">"2 Burns"</span>  <span class="ot">=</span> <span class="st">"Times_Burned2"</span>))</span>
+<span id="cb27-54"><a href="#cb27-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-55"><a href="#cb27-55" aria-hidden="true" tabindex="-1"></a>  <span class="co">#extract NMDS coordinates and assign treatment variables to all 50 field plots</span></span>
+<span id="cb27-56"><a href="#cb27-56" aria-hidden="true" tabindex="-1"></a>plot_scores <span class="ot">&lt;-</span> <span class="fu">scores</span>(nmds, <span class="at">display =</span> <span class="st">"sites"</span>, <span class="at">choices =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>) <span class="sc">|&gt;</span></span>
+<span id="cb27-57"><a href="#cb27-57" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>()<span class="sc">|&gt;</span></span>
+<span id="cb27-58"><a href="#cb27-58" aria-hidden="true" tabindex="-1"></a>  <span class="co">#stitch treatment factors to field plots</span></span>
+<span id="cb27-59"><a href="#cb27-59" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_cols</span>(CombinedCover_Pct<span class="sc">|&gt;</span></span>
+<span id="cb27-60"><a href="#cb27-60" aria-hidden="true" tabindex="-1"></a>              <span class="fu">select</span>(Augment,Times_Burned))</span>
+<span id="cb27-61"><a href="#cb27-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-62"><a href="#cb27-62" aria-hidden="true" tabindex="-1"></a><span class="co"># Rescale plot features for readibility </span></span>
+<span id="cb27-63"><a href="#cb27-63" aria-hidden="true" tabindex="-1"></a><span class="co">#calculate maximum size of plot using absolute distance</span></span>
+<span id="cb27-64"><a href="#cb27-64" aria-hidden="true" tabindex="-1"></a>max_plot_size <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">c</span>(plot_scores<span class="sc">$</span>NMDS1, plot_scores<span class="sc">$</span>NMDS2, plot_scores<span class="sc">$</span>NMDS3)))</span>
+<span id="cb27-65"><a href="#cb27-65" aria-hidden="true" tabindex="-1"></a><span class="co">#calculate maximum arrow vector length with pythagorean theorem, sqrt/(a2+b2+c2)</span></span>
+<span id="cb27-66"><a href="#cb27-66" aria-hidden="true" tabindex="-1"></a>max_arrow_length <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="fu">sqrt</span>(sig_species_vectors<span class="sc">$</span>NMDS1<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> sig_species_vectors<span class="sc">$</span>NMDS2<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> sig_species_vectors<span class="sc">$</span>NMDS3<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb27-67"><a href="#cb27-67" aria-hidden="true" tabindex="-1"></a><span class="co">#calculate multiplier to ensure longest arrow is 75% of plot</span></span>
+<span id="cb27-68"><a href="#cb27-68" aria-hidden="true" tabindex="-1"></a>arrow_constant <span class="ot">&lt;-</span> ((max_plot_size <span class="sc">*</span> <span class="fl">0.75</span>)<span class="sc">/</span>max_arrow_length)</span>
+<span id="cb27-69"><a href="#cb27-69" aria-hidden="true" tabindex="-1"></a><span class="co">#rescale vector arrows using arrow_size argument\</span></span>
+<span id="cb27-70"><a href="#cb27-70" aria-hidden="true" tabindex="-1"></a>sig_species_vectors_scaled <span class="ot">&lt;-</span> sig_species_vectors<span class="sc">|&gt;</span></span>
+<span id="cb27-71"><a href="#cb27-71" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb27-72"><a href="#cb27-72" aria-hidden="true" tabindex="-1"></a>    <span class="at">NMDS1 =</span> NMDS1 <span class="sc">*</span> arrow_constant,</span>
+<span id="cb27-73"><a href="#cb27-73" aria-hidden="true" tabindex="-1"></a>    <span class="at">NMDS2 =</span> NMDS2 <span class="sc">*</span> arrow_constant,</span>
+<span id="cb27-74"><a href="#cb27-74" aria-hidden="true" tabindex="-1"></a>    <span class="at">NMDS3 =</span> NMDS3 <span class="sc">*</span> arrow_constant</span>
+<span id="cb27-75"><a href="#cb27-75" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb27-76"><a href="#cb27-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-77"><a href="#cb27-77" aria-hidden="true" tabindex="-1"></a><span class="co">#combine centroids and species vectors into one data object so ggrepel works correctly</span></span>
+<span id="cb27-78"><a href="#cb27-78" aria-hidden="true" tabindex="-1"></a>all_plot_labels <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb27-79"><a href="#cb27-79" aria-hidden="true" tabindex="-1"></a>  <span class="at">Species =</span> sig_species_vectors_scaled<span class="sc">|&gt;</span></span>
+<span id="cb27-80"><a href="#cb27-80" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(NMDS1,NMDS2,NMDS3,Label),</span>
+<span id="cb27-81"><a href="#cb27-81" aria-hidden="true" tabindex="-1"></a>  <span class="at">Burn_Number =</span> burn_centroids<span class="sc">|&gt;</span></span>
+<span id="cb27-82"><a href="#cb27-82" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(NMDS1,NMDS2,NMDS3,Label),</span>
+<span id="cb27-83"><a href="#cb27-83" aria-hidden="true" tabindex="-1"></a>  <span class="co">#new column so ggplot can differentiate labels</span></span>
+<span id="cb27-84"><a href="#cb27-84" aria-hidden="true" tabindex="-1"></a>  <span class="at">.id =</span> <span class="st">"Label_Type"</span>)</span>
+<span id="cb27-85"><a href="#cb27-85" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-86"><a href="#cb27-86" aria-hidden="true" tabindex="-1"></a><span class="co">#building the three ggplots examining each interaction of the three axes</span></span>
+<span id="cb27-87"><a href="#cb27-87" aria-hidden="true" tabindex="-1"></a><span class="co">#ggplot of axes 1 and 2</span></span>
+<span id="cb27-88"><a href="#cb27-88" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(plot_scores, <span class="fu">aes</span>(<span class="at">x =</span> NMDS1, <span class="at">y =</span> NMDS2)) <span class="sc">+</span></span>
+<span id="cb27-89"><a href="#cb27-89" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"lightgrey"</span>) <span class="sc">+</span></span>
+<span id="cb27-90"><a href="#cb27-90" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"lightgrey"</span>) <span class="sc">+</span></span>
+<span id="cb27-91"><a href="#cb27-91" aria-hidden="true" tabindex="-1"></a>  <span class="co">#add plot points with colors and shapes</span></span>
+<span id="cb27-92"><a href="#cb27-92" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> Augment, <span class="at">shape =</span> Times_Burned), <span class="at">size =</span> <span class="dv">3</span>, <span class="at">alpha =</span> <span class="fl">0.8</span>)<span class="sc">+</span></span>
+<span id="cb27-93"><a href="#cb27-93" aria-hidden="true" tabindex="-1"></a>  <span class="co">#ellipse with 95% confidence interval around my augmentation treatments</span></span>
+<span id="cb27-94"><a href="#cb27-94" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_ellipse</span>(<span class="fu">aes</span>(<span class="at">color =</span> Augment), <span class="at">level =</span> <span class="fl">0.95</span>, <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb27-95"><a href="#cb27-95" aria-hidden="true" tabindex="-1"></a>  <span class="co">#adding species vector arrows</span></span>
+<span id="cb27-96"><a href="#cb27-96" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(</span>
+<span id="cb27-97"><a href="#cb27-97" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> sig_species_vectors_scaled,</span>
+<span id="cb27-98"><a href="#cb27-98" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x =</span> <span class="dv">0</span>, <span class="at">y =</span> <span class="dv">0</span>, <span class="at">xend =</span> NMDS1, <span class="at">yend =</span> NMDS2),</span>
+<span id="cb27-99"><a href="#cb27-99" aria-hidden="true" tabindex="-1"></a>    <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">length =</span> <span class="fu">unit</span>(<span class="fl">0.25</span>, <span class="st">"cm"</span>), <span class="at">type =</span> <span class="st">"closed"</span>),</span>
+<span id="cb27-100"><a href="#cb27-100" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">linewidth =</span> <span class="fl">0.7</span></span>
+<span id="cb27-101"><a href="#cb27-101" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb27-102"><a href="#cb27-102" aria-hidden="true" tabindex="-1"></a>  <span class="co">#adding burn centroids</span></span>
+<span id="cb27-103"><a href="#cb27-103" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> burn_centroids, <span class="fu">aes</span>(<span class="at">x =</span> NMDS1, <span class="at">y =</span> NMDS2), <span class="at">shape =</span> <span class="dv">18</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb27-104"><a href="#cb27-104" aria-hidden="true" tabindex="-1"></a>  <span class="co">#adding labels to plot with ggrepel</span></span>
+<span id="cb27-105"><a href="#cb27-105" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_label_repel</span>(</span>
+<span id="cb27-106"><a href="#cb27-106" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> all_plot_labels,</span>
+<span id="cb27-107"><a href="#cb27-107" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x =</span> NMDS1, <span class="at">y =</span> NMDS2, <span class="at">label =</span> Label, <span class="at">color =</span> Label_Type),</span>
+<span id="cb27-108"><a href="#cb27-108" aria-hidden="true" tabindex="-1"></a>    <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="fl">3.2</span>, <span class="at">fill =</span> <span class="fu">alpha</span>(<span class="st">"white"</span>, <span class="fl">0.85</span>), <span class="at">label.size =</span> <span class="fl">0.2</span>,</span>
+<span id="cb27-109"><a href="#cb27-109" aria-hidden="true" tabindex="-1"></a>    <span class="at">box.padding =</span> <span class="fl">0.45</span>, <span class="at">point.padding =</span> <span class="fl">0.25</span>, <span class="at">force =</span> <span class="dv">3</span>,</span>
+<span id="cb27-110"><a href="#cb27-110" aria-hidden="true" tabindex="-1"></a>    <span class="at">min.segment.length =</span> <span class="dv">0</span>, <span class="at">segment.color =</span> <span class="st">"darkgrey"</span>,</span>
+<span id="cb27-111"><a href="#cb27-111" aria-hidden="true" tabindex="-1"></a>    <span class="at">max.overlaps =</span> <span class="cn">Inf</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span></span>
+<span id="cb27-112"><a href="#cb27-112" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb27-113"><a href="#cb27-113" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(</span>
+<span id="cb27-114"><a href="#cb27-114" aria-hidden="true" tabindex="-1"></a>    <span class="at">name   =</span> <span class="st">"Restoration"</span>,</span>
+<span id="cb27-115"><a href="#cb27-115" aria-hidden="true" tabindex="-1"></a>    <span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Control"</span> <span class="ot">=</span> <span class="st">"steelblue"</span>, <span class="st">"No"</span> <span class="ot">=</span> <span class="st">"darkorange"</span>, <span class="st">"Yes"</span> <span class="ot">=</span> <span class="st">"seagreen"</span>, <span class="st">"Species"</span> <span class="ot">=</span> <span class="st">"black"</span>, <span class="st">"Burn_Number"</span> <span class="ot">=</span> <span class="st">"red"</span>),</span>
+<span id="cb27-116"><a href="#cb27-116" aria-hidden="true" tabindex="-1"></a>    <span class="at">breaks =</span> <span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"No"</span>, <span class="st">"Yes"</span>)</span>
+<span id="cb27-117"><a href="#cb27-117" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb27-118"><a href="#cb27-118" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_fixed</span>() <span class="sc">+</span></span>
+<span id="cb27-119"><a href="#cb27-119" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
+<span id="cb27-120"><a href="#cb27-120" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb27-121"><a href="#cb27-121" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"NMDS Axes 1 vs. 2 (Species with p &lt; 0.05 and r2 &gt; 0.2)"</span>,</span>
+<span id="cb27-122"><a href="#cb27-122" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Stress Value: 0.163 | Method: Bray-Curtis Dissimilarity"</span>,</span>
+<span id="cb27-123"><a href="#cb27-123" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"NMDS1"</span>, <span class="at">y =</span> <span class="st">"NMDS2"</span>, <span class="at">shape =</span> <span class="st">"Times Burned"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="FinalProject_Quarto_files/figure-html/Constructing%20NMDS%20projection%20to%20understand%20vegetation%20community%20relationships-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="at">filename =</span> <span class="fu">here</span>(<span class="st">"Outputs"</span>,<span class="st">"NMDS_Axes_1_2.jpg"</span>),</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>       <span class="at">width =</span> <span class="dv">12</span>,</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>       <span class="at">height =</span> <span class="dv">10</span>)</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a><span class="co">#ggplot of axes 1 and 3</span></span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(plot_scores, <span class="fu">aes</span>(<span class="at">x =</span> NMDS1, <span class="at">y =</span> NMDS3)) <span class="sc">+</span></span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"lightgrey"</span>) <span class="sc">+</span></span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"lightgrey"</span>) <span class="sc">+</span></span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>  <span class="co">#add plot points with colors and shapes</span></span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> Augment, <span class="at">shape =</span> Times_Burned), <span class="at">size =</span> <span class="dv">3</span>, <span class="at">alpha =</span> <span class="fl">0.8</span>)<span class="sc">+</span></span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>  <span class="co">#ellipse with 95% confidence interval around my augmentation treatments</span></span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_ellipse</span>(<span class="fu">aes</span>(<span class="at">color =</span> Augment), <span class="at">level =</span> <span class="fl">0.95</span>, <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a>  <span class="co">#adding species vector arrows</span></span>
+<span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(</span>
+<span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> sig_species_vectors_scaled,</span>
+<span id="cb28-16"><a href="#cb28-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x =</span> <span class="dv">0</span>, <span class="at">y =</span> <span class="dv">0</span>, <span class="at">xend =</span> NMDS1, <span class="at">yend =</span> NMDS3),</span>
+<span id="cb28-17"><a href="#cb28-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">length =</span> <span class="fu">unit</span>(<span class="fl">0.25</span>, <span class="st">"cm"</span>), <span class="at">type =</span> <span class="st">"closed"</span>),</span>
+<span id="cb28-18"><a href="#cb28-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">linewidth =</span> <span class="fl">0.7</span></span>
+<span id="cb28-19"><a href="#cb28-19" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb28-20"><a href="#cb28-20" aria-hidden="true" tabindex="-1"></a>  <span class="co">#adding burn centroids</span></span>
+<span id="cb28-21"><a href="#cb28-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> burn_centroids, <span class="fu">aes</span>(<span class="at">x =</span> NMDS1, <span class="at">y =</span> NMDS3), <span class="at">shape =</span> <span class="dv">18</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb28-22"><a href="#cb28-22" aria-hidden="true" tabindex="-1"></a>  <span class="co">#adding labels to plot with ggrepel</span></span>
+<span id="cb28-23"><a href="#cb28-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_label_repel</span>(</span>
+<span id="cb28-24"><a href="#cb28-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> all_plot_labels,</span>
+<span id="cb28-25"><a href="#cb28-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x =</span> NMDS1, <span class="at">y =</span> NMDS3, <span class="at">label =</span> Label, <span class="at">color =</span> Label_Type),</span>
+<span id="cb28-26"><a href="#cb28-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="fl">3.2</span>, <span class="at">fill =</span> <span class="fu">alpha</span>(<span class="st">"white"</span>, <span class="fl">0.85</span>), <span class="at">label.size =</span> <span class="fl">0.2</span>,</span>
+<span id="cb28-27"><a href="#cb28-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">box.padding =</span> <span class="fl">0.45</span>, <span class="at">point.padding =</span> <span class="fl">0.25</span>, <span class="at">force =</span> <span class="dv">3</span>,</span>
+<span id="cb28-28"><a href="#cb28-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">min.segment.length =</span> <span class="dv">0</span>, <span class="at">segment.color =</span> <span class="st">"darkgrey"</span>,</span>
+<span id="cb28-29"><a href="#cb28-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">max.overlaps =</span> <span class="cn">Inf</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span></span>
+<span id="cb28-30"><a href="#cb28-30" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb28-31"><a href="#cb28-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(</span>
+<span id="cb28-32"><a href="#cb28-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">name   =</span> <span class="st">"Restoration"</span>,</span>
+<span id="cb28-33"><a href="#cb28-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Control"</span> <span class="ot">=</span> <span class="st">"steelblue"</span>, <span class="st">"No"</span> <span class="ot">=</span> <span class="st">"darkorange"</span>, <span class="st">"Yes"</span> <span class="ot">=</span> <span class="st">"seagreen"</span>, <span class="st">"Species"</span> <span class="ot">=</span> <span class="st">"black"</span>, <span class="st">"Burn_Number"</span> <span class="ot">=</span> <span class="st">"red"</span>),</span>
+<span id="cb28-34"><a href="#cb28-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">breaks =</span> <span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"No"</span>, <span class="st">"Yes"</span>)</span>
+<span id="cb28-35"><a href="#cb28-35" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb28-36"><a href="#cb28-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_fixed</span>() <span class="sc">+</span></span>
+<span id="cb28-37"><a href="#cb28-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
+<span id="cb28-38"><a href="#cb28-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb28-39"><a href="#cb28-39" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"NMDS Axes 1 vs. 3 (Species with p &lt; 0.05 and r2 &gt; 0.2)"</span>,</span>
+<span id="cb28-40"><a href="#cb28-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Stress Value: 0.163 | Method: Bray-Curtis Dissimilarity"</span>,</span>
+<span id="cb28-41"><a href="#cb28-41" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"NMDS1"</span>, <span class="at">y =</span> <span class="st">"NMDS3"</span>, <span class="at">shape =</span> <span class="st">"Times Burned"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="FinalProject_Quarto_files/figure-html/Constructing%20NMDS%20projection%20to%20understand%20vegetation%20community%20relationships-2.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="at">filename =</span> <span class="fu">here</span>(<span class="st">"Outputs"</span>,<span class="st">"NMDS_Axes_1_3.jpg"</span>),</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>       <span class="at">width =</span> <span class="dv">12</span>,</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>       <span class="at">height =</span> <span class="dv">10</span>)</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="co">#ggplot of axes 2 and 3</span></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(plot_scores, <span class="fu">aes</span>(<span class="at">x =</span> NMDS2, <span class="at">y =</span> NMDS3)) <span class="sc">+</span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"lightgrey"</span>) <span class="sc">+</span></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"lightgrey"</span>) <span class="sc">+</span></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>  <span class="co">#add plot points with colors and shapes</span></span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> Augment, <span class="at">shape =</span> Times_Burned), <span class="at">size =</span> <span class="dv">3</span>, <span class="at">alpha =</span> <span class="fl">0.8</span>)<span class="sc">+</span></span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>  <span class="co">#ellipse with 95% confidence interval around my augmentation treatments</span></span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_ellipse</span>(<span class="fu">aes</span>(<span class="at">color =</span> Augment), <span class="at">level =</span> <span class="fl">0.95</span>, <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>  <span class="co">#adding species vector arrows</span></span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(</span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> sig_species_vectors_scaled,</span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x =</span> <span class="dv">0</span>, <span class="at">y =</span> <span class="dv">0</span>, <span class="at">xend =</span> NMDS2, <span class="at">yend =</span> NMDS3),</span>
+<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">length =</span> <span class="fu">unit</span>(<span class="fl">0.25</span>, <span class="st">"cm"</span>), <span class="at">type =</span> <span class="st">"closed"</span>),</span>
+<span id="cb29-18"><a href="#cb29-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">linewidth =</span> <span class="fl">0.7</span></span>
+<span id="cb29-19"><a href="#cb29-19" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb29-20"><a href="#cb29-20" aria-hidden="true" tabindex="-1"></a>  <span class="co">#adding burn centroids</span></span>
+<span id="cb29-21"><a href="#cb29-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> burn_centroids, <span class="fu">aes</span>(<span class="at">x =</span> NMDS2, <span class="at">y =</span> NMDS3), <span class="at">shape =</span> <span class="dv">18</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb29-22"><a href="#cb29-22" aria-hidden="true" tabindex="-1"></a>  <span class="co">#adding labels to plot with ggrepel</span></span>
+<span id="cb29-23"><a href="#cb29-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_label_repel</span>(</span>
+<span id="cb29-24"><a href="#cb29-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> all_plot_labels,</span>
+<span id="cb29-25"><a href="#cb29-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x =</span> NMDS2, <span class="at">y =</span> NMDS3, <span class="at">label =</span> Label, <span class="at">color =</span> Label_Type),</span>
+<span id="cb29-26"><a href="#cb29-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="fl">3.2</span>, <span class="at">fill =</span> <span class="fu">alpha</span>(<span class="st">"white"</span>, <span class="fl">0.85</span>), <span class="at">label.size =</span> <span class="fl">0.2</span>,</span>
+<span id="cb29-27"><a href="#cb29-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">box.padding =</span> <span class="fl">0.45</span>, <span class="at">point.padding =</span> <span class="fl">0.25</span>, <span class="at">force =</span> <span class="dv">3</span>,</span>
+<span id="cb29-28"><a href="#cb29-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">min.segment.length =</span> <span class="dv">0</span>, <span class="at">segment.color =</span> <span class="st">"darkgrey"</span>,</span>
+<span id="cb29-29"><a href="#cb29-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">max.overlaps =</span> <span class="cn">Inf</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span></span>
+<span id="cb29-30"><a href="#cb29-30" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb29-31"><a href="#cb29-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(</span>
+<span id="cb29-32"><a href="#cb29-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">name   =</span> <span class="st">"Restoration"</span>,</span>
+<span id="cb29-33"><a href="#cb29-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Control"</span> <span class="ot">=</span> <span class="st">"steelblue"</span>, <span class="st">"No"</span> <span class="ot">=</span> <span class="st">"darkorange"</span>, <span class="st">"Yes"</span> <span class="ot">=</span> <span class="st">"seagreen"</span>, <span class="st">"Species"</span> <span class="ot">=</span> <span class="st">"black"</span>, <span class="st">"Burn_Number"</span> <span class="ot">=</span> <span class="st">"red"</span>),</span>
+<span id="cb29-34"><a href="#cb29-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">breaks =</span> <span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"No"</span>, <span class="st">"Yes"</span>)</span>
+<span id="cb29-35"><a href="#cb29-35" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb29-36"><a href="#cb29-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_fixed</span>() <span class="sc">+</span></span>
+<span id="cb29-37"><a href="#cb29-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
+<span id="cb29-38"><a href="#cb29-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb29-39"><a href="#cb29-39" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"NMDS Axes 2 vs. 3 (Species with p &lt; 0.05 and r2 &gt; 0.2)"</span>,</span>
+<span id="cb29-40"><a href="#cb29-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Stress Value: 0.163 | Method: Bray-Curtis Dissimilarity"</span>,</span>
+<span id="cb29-41"><a href="#cb29-41" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"NMDS1"</span>, <span class="at">y =</span> <span class="st">"NMDS3"</span>, <span class="at">shape =</span> <span class="st">"Times Burned"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="FinalProject_Quarto_files/figure-html/Constructing%20NMDS%20projection%20to%20understand%20vegetation%20community%20relationships-3.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="at">filename =</span> <span class="fu">here</span>(<span class="st">"Outputs"</span>,<span class="st">"NMDS_Axes_2_3.jpg"</span>),</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>       <span class="at">width =</span> <span class="dv">12</span>,</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>       <span class="at">height =</span> <span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Some thoughts I have after looking at this plot:</p>
+<ul>
+<li><p>There seems to be clear separation of field plots according to burn number, especially with the twice-burned plots. This suggests that while a single burn alters a community relative to the reference baseline, two burns causes a further shift towards a suite of invasive grasses and forbs not generally encountered in either the control or once-burned plots. This may suggest that despite restoration, areas that have been severely degraded by multiple fire events may not respond as effectively to restoration.</p></li>
+<li><p>The control plots occupy a much smaller confidence ellipse, suggesting their community composition is much more consistent than that of the burn plots. Vector arrows for natives like <em>M. polymorpha, Vaccinium reticulatium,</em> and <em>Morelotia gahniiformis</em> point clearly towards the control plots, indicating their role in differentiating this community from those in the burn. None of these species were observed as often outside the control plots, suggesting they may only thrive in more developed communities with higher ecosystem function.</p></li>
+<li><p>There is strong overlap of the two restoration treatment ellipses, and both ellipses are much larger than for the control group. This suggests much more variation of community types across these treatment groups. However, every orientation of the axes shows that the two ellipses, though overlapping, do not occupy the exact same space. Where there is divergence between the groups, it is consistently <em>A. koa</em> understory and canopy as well as <em>D. viscosa</em> pointing towards that divergence. This suggests they may drive differences between planted and unplanted plots, though obviously a statistical model will be necessary to determine this more carefully. Additionally, the common native fern <em>Pteridium aquilinium</em> also appears most often alongside <em>A. koa</em> and <em>D. viscosa</em>, though <em>P. aquilinium</em> was not a restoration species.</p></li>
+</ul>
+<h3 class="anchored">
+Citations
+</h3>
+<ul>
+<li><p>D’Antonio, Carla M., and Peter M. Vitousek. 1992. “Biological Invasions by Exotic Grasses, the Grass/Fire Cycle, and Global Change.” <em>Annual Review of Ecology and Systematics 23</em>: 63–87.</p></li>
+<li><p>Ellsworth, Lisa M., Creighton M. Litton, Alexander P. Dale, and Tomoaki Miura. 2014. “Invasive grasses change landscape structure and fire behavior in Hawaii.” <em>Applied Vegetation Science 17</em>, no. 4: 680–689.</p></li>
+<li><p>Loh, Rhonda K., S. McDaniel‑Schultz, D. Benitez, M. Schultz, D. Palumbo, A. Ainsworth, K. Smith, T. Tunison, and M. Vaidya<strong>.</strong> 2007. Rehabilitation of Seasonally Dry ʻŌhiʻa Woodlands and Mesic koa Forest Following the Broomsedge Fire, Hawaiʻi Volcanoes National Park. <em>Pacific Cooperative Studies Unit Technical Report No.&nbsp;147.</em> University of Hawaiʻi at Mānoa, Department of Botany, Honolulu, HI.</p></li>
+<li><p>Trauernicht, Clay, Elizabeth Pickett, Christian P. Giardina, Creighton M. Litton, Susan Cordell, and Andrew Beavers. 2015. “The contemporary scale and context of wildfire in Hawai’i.” <em>Pacific Science 69</em>, no. 4: 427–444.</p></li>
+<li><p>Wasser, M., McDaniel, S., &amp; Loh, R. 2014. Community vegetation changes 10 years following large-scale rehabilitation of seasonally dry ‘ōhi‘a woodlands in the Broomsedge Burn, Hawaii Volcanoes National Park. National Park Service, Hawaiʻi Volcanoes National Park, Resources Management Division; Pacific Cooperative Studies Unit.</p></li>
+</ul>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

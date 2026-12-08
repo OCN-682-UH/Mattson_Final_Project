@@ -1,0 +1,80 @@
+AgrCap,Agrostis capillaris,Invasive_Grass
+AndGlo,Andropogon glomeratus,Invasive_Grass
+AndVir,Andropogon virginicus,Invasive_Grass
+AntOdo,Anthoxanthum odoratum,Invasive_Grass
+DigVio,Digitaria violascens,Invasive_Grass
+FesRub,Festuca rubra,Invasive_Grass
+HolLan,Holcus lanatus,Invasive_Grass
+MelMin,Melinis minutiflora,Invasive_Grass
+MelRep,Melinis repens,Invasive_Grass
+PasScr,Paspalum scrobiculatum,Invasive_Grass
+SchCon,Schizachyrium condensatum,Invasive_Grass
+SetPum,Setaria pumila,Invasive_Grass
+,,
+MyrFay,Myrica faya,Invasive_Woody
+MyrFayDead,Controlled Myrica faya,Invasive_Woody
+RubEll,Rubus ellipticus,Invasive_Woody
+,,
+UsnSpp,Usnea Spp.,Lichen
+,,
+CarWah,Carex wahuensis,Native_Herbaceous
+CibGla,Cibotium glaucum,Native_Herbaceous
+DiaSan,Dianella sandwicensis,Native_Herbaceous
+ElaPal,Elaphoglossum paleaceum,Native_Herbaceous
+ElaWaw,Elaphoglossum wawrae,Native_Herbaceous
+LuzHaw,Luzula hawaiensis,Native_Herbaceous
+MorGah,Morelotia gahniiformis,Native_Herbaceous
+NepCor,Nephrolepis cordifolia,Native_Herbaceous
+PelTer,Pellaea ternifolia,Native_Herbaceous
+PolPel,Polypodium pellucidum,Native_Herbaceous
+PseSan,Pseudognaphalium sandwicense,Native_Herbaceous
+PteAqu,Pteridium aquilinium,Native_Herbaceous
+PteCre,Pteris cretica,Native_Herbaceous
+SadCya,Sadleria cyatheoides,Native_Herbaceous
+SphChi,Sphenomeris chinensis,Native_Herbaceous
+,,
+LacFil,Lachnagrostis filiformis,Native_Grass
+,,
+AcaKoa,Acacia koa,Native_Woody
+CopErn,Coprosma ernerioides,Native_Woody
+DodVis,Dodonaea viscosa,Native_Woody
+DubCil,Dubautia ciliolata,Native_Woody
+MetPol,Metrosideros polymorpha,Native_Woody
+OstAnt,Osteomeles anthyllidifolia,Native_Woody
+ScaKil,Scaevola kilauae,Native_Woody
+SopChr,Sophora chrysophylla,Native_Woody
+StyTam,Styphelia tameiameiae,Native_Woody
+VacRet,Vaccinium reticulatum,Native_Woody
+WikPhi,Wikstroemia phillyreifolia,Native_Woody
+,,
+AruBam,Arundina bambusiifolia,Invasive_Herbaceous
+BulCap,Bulbostylis capillaris,Invasive_Herbaceous
+CenTen,Centaurium tenuiflorum,Invasive_Herbaceous
+CymDay,Cymbidium dayanum,Invasive_Herbaceous
+EriCan,Erigeron canadensis,Invasive_Herbaceous
+EriJap,Eriocapitella japonica,Invasive_Herbaceous
+FraVes,Fragraria vespa,Invasive_Herbaceous
+HypRad,Hypocharis radicata,Invasive_Herbaceous
+KylNem,Kyllinga nemoralis,Invasive_Herbaceous
+LotSub,Lotus subbiflorus,Invasive_Herbaceous
+LysArv,Lysimachia arvensis,Invasive_Herbaceous
+NepBro,Nephrolepis brownii,Invasive_Herbaceous
+PerCap,Persicaria capitata,Invasive_Herbaceous
+PhaTan,Phaius tankervillae,Invasive_Herbaceous
+PitAus,Pityrogramma austroamerica,Invasive_Herbaceous
+PlaLan,Plantago lanceolata,Invasive_Herbaceous
+PolPan,Polygala paniculata,Invasive_Herbaceous
+PseAtt,Pseudognaphalium attenuatum,Invasive_Herbaceous
+RhyCad,Rhynchospora caduca,Invasive_Herbaceous
+,,
+PseSpp,Pseudognaphalium spp.,Unresolved
+,,
+LeafLitter,NA,Leaf_Litter
+BareSoil,NA,Bare_Substrate
+Rock,NA,Bare_Substrate
+,,
+NoCan,No Canopy,No_Canopy
+MetPolCan,Metrosideros polymorpha canopy,Native_Can
+AcaKoaCan,Acacia koa canopy,Native_Can
+MyrFayCan,Myrica faya canopy,Invasive_Can
+SopChrCan,Sophora chrysophylla,Native_Can

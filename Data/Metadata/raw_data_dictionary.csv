@@ -1,0 +1,8 @@
+column name,definition
+Plot_ID,"Unique ID. “UB” for unburned control plots, “BBB” for burn plots not receiving augmentation, and “BBN” for burn plots receiving augmentation."
+Point_ID,Unique point identifier within each plot. Point ID names are standardized for all plots.
+Times_Burned,Number of times area burned in recorded times. 1x burn for plots burnt only in 2000. 2x for plots burnt both in 2000 and 1977. 0x for control plots
+Augment,"Whether area received post-fire augmentation: Yes, No, or Control"
+Species_Code,Unique genus-species taxon code for each recorded plant species/bare substrate type
+Veg_Type_No_Repeats,"Classification to vegetation type (Native woody, invasive woody, invasive grass, etc.). No repeats only logs the first occurrence of a species type at a point"
+Veg_Type_Repeats,Veg Type with repeats logs all vegetation recorded by type.
